@@ -1,865 +1,1074 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f8f9fc">
-  <meta name="description" content="Aryanta is building something new. Our website will be live soon. Stay tuned.">
-  <title>Aryanta — Coming Soon</title>
-
-  <script>
-    (() => {
-      const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.dataset.theme = dark ? "dark" : "light";
-    })();
-  </script>
-
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #f7f8fc;
-      --surface: rgba(255,255,255,.76);
-      --text: #171923;
-      --muted: #73798a;
-      --line: rgba(30,40,70,.10);
-      --accent: #635bff;
-      --accent2: #00b9c7;
-      --glow: rgba(99,91,255,.18);
-      --grid: rgba(90,100,140,.065);
-    }
-
-    :root[data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #080a10;
-      --surface: rgba(20,23,34,.78);
-      --text: #f5f6ff;
-      --muted: #9da4b8;
-      --line: rgba(255,255,255,.10);
-      --accent: #918aff;
-      --accent2: #38d9e8;
-      --glow: rgba(112,99,255,.20);
-      --grid: rgba(190,200,255,.045);
-    }
-
-    * { box-sizing: border-box; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      min-height: 100svh;
-      font-family: Inter, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      overflow-x: hidden;
-      transition: background .4s, color .4s;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background-image:
-        linear-gradient(var(--grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: linear-gradient(to bottom, black, transparent 90%);
-    }
-
-    .orb {
-      position: fixed;
-      z-index: -1;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      filter: blur(95px);
-      opacity: .55;
-      pointer-events: none;
-      animation: drift 12s ease-in-out infinite alternate;
-    }
-
-    .orb.one {
-      top: -170px;
-      left: -100px;
-      background: var(--glow);
-    }
-
-    .orb.two {
-      bottom: -180px;
-      right: -100px;
-      background: rgba(0,185,199,.12);
-      animation-delay: -5s;
-    }
-
-    header {
-      width: min(1120px, 100%);
-      margin: auto;
-      padding: 25px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      animation: fadeDown .8s both;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      font-size: 21px;
-      font-weight: 800;
-      letter-spacing: -.8px;
-    }
-
-    .brand img {
-      width: 42px;
-      height: 42px;
-      object-fit: cover;
-      border-radius: 13px;
-      box-shadow: 0 4px 20px var(--glow);
-    }
-
-    .brand span { color: var(--accent); }
-
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 13px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      border-radius: 50px;
-      color: var(--muted);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      backdrop-filter: blur(15px);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c987;
-      box-shadow: 0 0 12px #22c987;
-      animation: blink 1.8s infinite;
-    }
-
-    main {
-      min-height: calc(100svh - 145px);
-      width: min(900px, 100%);
-      margin: auto;
-      padding: 40px 24px 55px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    .hero-image {
-      position: relative;
-      width: 126px;
-      height: 126px;
-      margin-bottom: 32px;
-      animation: fadeUp .9s .1s both;
-    }
-
-    .hero-image::before,
-    .hero-image::after {
-      content: "";
-      position: absolute;
-      inset: -12px;
-      border: 1px solid var(--line);
-      border-radius: 34px;
-      animation: rotate 16s linear infinite;
-    }
-
-    .hero-image::after {
-      inset: -22px;
-      border-style: dashed;
-      opacity: .65;
-      animation-direction: reverse;
-      animation-duration: 28s;
-    }
-
-    .hero-image img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 27px;
-      position: relative;
-      z-index: 1;
-      box-shadow: 0 15px 65px var(--glow);
-      animation: float 4s ease-in-out infinite;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 15px;
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--accent);
-      border-radius: 50px;
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      animation: fadeUp .8s .2s both;
-    }
-
-    h1 {
-      margin: 26px 0 17px;
-      font-size: clamp(43px, 8.5vw, 82px);
-      line-height: 1.02;
-      letter-spacing: -4px;
-      font-weight: 850;
-      animation: fadeUp .9s .3s both;
-    }
-
-    h1 .gradient {
-      display: block;
-      padding-bottom: 8px;
-      background: linear-gradient(
-        100deg, var(--accent), #9b72ff 48%, var(--accent2)
-      );
-      background-size: 200% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: shine 5s linear infinite;
-    }
-
-    .description {
-      max-width: 510px;
-      margin: 0 auto;
-      color: var(--muted);
-      font-size: clamp(14px, 2.5vw, 17px);
-      line-height: 1.85;
-      animation: fadeUp .9s .4s both;
-    }
-
-    .progress-card {
-      width: min(380px, 100%);
-      margin-top: 34px;
-      padding: 18px 20px;
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      animation: fadeUp .9s .5s both;
-    }
-
-    .progress-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 13px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .progress-top span:last-child {
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .track {
-      height: 5px;
-      border-radius: 20px;
-      overflow: hidden;
-      background: var(--line);
-    }
-
-    .bar {
-      width: 38%;
-      height: 100%;
-      border-radius: inherit;
-      background: linear-gradient(90deg, var(--accent), var(--accent2));
-      animation: loading 2.4s ease-in-out infinite alternate;
-      box-shadow: 0 0 16px var(--glow);
-    }
-
-    .note {
-      margin-top: 12px;
-      color: var(--muted);
-      font-size: 11px;
-      letter-spacing: .2px;
-    }
-
-    .bottom-message {
-      margin-top: 28px;
-      color: var(--muted);
-      font-size: 12px;
-      animation: fadeUp 1s .6s both;
-    }
-
-    .bottom-message strong {
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    /* Support button */
-    .footer-actions {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 28px;
-      animation: fadeUp 1s .65s both;
-    }
-
-    .action-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      min-height: 46px;
-      padding: 0 18px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      color: var(--text);
-      background: var(--surface);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 750;
-      text-decoration: none;
-      cursor: pointer;
-      backdrop-filter: blur(15px);
-      transition: transform .2s, border-color .2s, box-shadow .2s;
-    }
-
-    .action-button:hover {
-      transform: translateY(-3px);
-      border-color: var(--accent);
-      box-shadow: 0 9px 28px var(--glow);
-    }
-
-    .action-button.primary {
-      color: #fff;
-      border-color: transparent;
-      background: linear-gradient(110deg, #635bff, #8974ff);
-      box-shadow: 0 8px 24px rgba(99,91,255,.2);
-    }
-
-    .action-button svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-    }
-
-    .follow-label {
-      margin-top: 25px;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .social-links {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      margin-top: 13px;
-    }
-
-    .social-link {
-      display: grid;
-      width: 43px;
-      height: 43px;
-      place-items: center;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      color: var(--text);
-      background: var(--surface);
-      text-decoration: none;
-      cursor: pointer;
-      transition: transform .2s, color .2s, border-color .2s;
-    }
-
-    .social-link:hover {
-      transform: translateY(-4px);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .social-link svg {
-      width: 19px;
-      height: 19px;
-    }
-
-    footer {
-      width: min(1120px, 100%);
-      margin: auto;
-      padding: 20px 25px 26px;
-      border-top: 1px solid var(--line);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      color: var(--muted);
-      font-size: 11px;
-    }
-
-    footer .domain {
-      color: var(--text);
-      font-weight: 700;
-      letter-spacing: .5px;
-    }
-
-    /* Custom support/social popup */
-    .support-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1000;
-      display: grid;
-      place-items: center;
-      padding: 20px;
-      background: rgba(5,8,20,.56);
-      backdrop-filter: blur(9px);
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-      transition: opacity .25s, visibility .25s;
-    }
-
-    .support-overlay.open {
-      opacity: 1;
-      visibility: visible;
-      pointer-events: auto;
-    }
-
-    .support-popup {
-      position: relative;
-      width: min(420px, 100%);
-      padding: 30px 24px 24px;
-      border: 1px solid var(--line);
-      border-radius: 25px;
-      color: var(--text);
-      background: var(--bg);
-      box-shadow: 0 25px 90px rgba(0,0,0,.25);
-      transform: translateY(15px) scale(.97);
-      transition: transform .25s ease;
-      text-align: left;
-    }
-
-    .support-overlay.open .support-popup {
-      transform: translateY(0) scale(1);
-    }
-
-    .support-close {
-      position: absolute;
-      top: 14px;
-      right: 14px;
-      width: 36px;
-      height: 36px;
-      display: grid;
-      place-items: center;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--surface);
-      color: var(--text);
-      cursor: pointer;
-      font-size: 23px;
-    }
-
-    .support-symbol {
-      display: grid;
-      place-items: center;
-      width: 55px;
-      height: 55px;
-      margin-bottom: 18px;
-      border-radius: 17px;
-      color: var(--accent);
-      background: var(--glow);
-      font-size: 25px;
-    }
-
-    .support-popup h2 {
-      margin: 0 0 9px;
-      font-size: 25px;
-      letter-spacing: -.7px;
-    }
-
-    .support-popup > p {
-      margin: 0 0 22px;
-      color: var(--muted);
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    .support-detail {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-      padding: 15px;
-      margin-top: 11px;
-      border: 1px solid var(--line);
-      border-radius: 15px;
-      background: var(--surface);
-      overflow-wrap: anywhere;
-    }
-
-    .support-detail-icon {
-      display: grid;
-      place-items: center;
-      width: 40px;
-      height: 40px;
-      flex-shrink: 0;
-      border-radius: 12px;
-      background: var(--glow);
-      color: var(--accent);
-    }
-
-    .support-detail-icon svg {
-      width: 19px;
-      height: 19px;
-    }
-
-    .support-detail small {
-      display: block;
-      margin-bottom: 4px;
-      color: var(--muted);
-      font-size: 10px;
-    }
-
-    .support-detail a {
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 750;
-      text-decoration: none;
-      overflow-wrap: anywhere;
-    }
-
-    .support-detail a:hover { color: var(--accent); }
-
-    .support-popup .support-note {
-      margin-top: 18px;
-      margin-bottom: 0;
-      text-align: center;
-      font-size: 11px;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(24px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-15px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-9px); }
-    }
-
-    @keyframes rotate { to { transform: rotate(360deg); } }
-    @keyframes shine { to { background-position: 200% center; } }
-    @keyframes blink { 50% { opacity: .35; } }
-
-    @keyframes loading {
-      from { width: 24%; }
-      to { width: 76%; }
-    }
-
-    @keyframes drift {
-      to { transform: translate(50px, 35px) scale(1.15); }
-    }
-
-    @media (max-width: 480px) {
-      header { padding: 19px 17px; }
-      .brand { font-size: 19px; }
-      .brand img { width: 36px; height: 36px; }
-      .status { padding: 8px 10px; font-size: 9px; }
-      main { padding: 35px 20px 48px; }
-      .hero-image { width: 105px; height: 105px; margin-bottom: 29px; }
-      h1 { letter-spacing: -2.5px; }
-      footer { padding: 18px 17px; font-size: 10px; }
-      .footer-actions { gap: 9px; }
-      .action-button { padding: 0 14px; }
-      .support-popup { padding: 27px 18px 20px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff0f6">
+<title>A Little Birthday Surprise 💗</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink: #ed86b2;
+  --darkpink: #c85b91;
+  --light: #fff0f6;
+  --text: #693b54;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--text);
+  background: linear-gradient(135deg,#fff7fa,#ffe8f1,#fff0f6,#fce4f0);
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.blob {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  background: #ffb3d1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: .45;
+  animation: blobMove 10s infinite alternate ease-in-out;
+}
+
+.blob.one { top: -120px; left: -100px; }
+.blob.two { bottom: -120px; right: -100px; background: #e6b2ee; animation-delay: -5s; }
+
+@keyframes blobMove {
+  to { transform: translate(60px,70px) scale(1.3); }
+}
+
+#particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  bottom: -50px;
+  opacity: 0;
+  animation: floatUp linear infinite;
+}
+
+@keyframes floatUp {
+  0% { transform: translateY(0) rotate(0); opacity: 0; }
+  15% { opacity: .65; }
+  85% { opacity: .5; }
+  100% { transform: translateY(-115vh) rotate(100deg); opacity: 0; }
+}
+
+.page {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 25px 16px;
+}
+
+.card {
+  width: 100%;
+  max-width: 460px;
+  padding: 34px 25px;
+  text-align: center;
+  border-radius: 30px;
+  background: rgba(255,255,255,.74);
+  border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 20px 70px rgba(182,91,135,.13);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  animation: enter .9s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(35px) scale(.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.hidden { display: none !important; }
+
+.top-icon {
+  font-size: 45px;
+  display: inline-block;
+  margin-bottom: 15px;
+  animation: heartbeat 1.8s infinite;
+}
+
+@keyframes heartbeat {
+  0%,100% { transform: scale(1); }
+  15% { transform: scale(1.18); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+}
+
+.loader-dots {
+  display: inline-flex;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+
+.loader-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--pink);
+  animation: dotBounce 1.2s infinite ease-in-out;
+}
+
+.loader-dots span:nth-child(2) { animation-delay: .15s; }
+.loader-dots span:nth-child(3) { animation-delay: .3s; }
+
+@keyframes dotBounce {
+  0%,80%,100% { transform: scale(.6); opacity: .45; }
+  40% { transform: scale(1.15); opacity: 1; }
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 800;
+  color: var(--darkpink);
+  margin-bottom: 15px;
+}
+
+h1,h2 {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600;
+}
+
+h1 {
+  font-size: clamp(34px,9vw,45px);
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-size: 34px;
+  margin-bottom: 15px;
+}
+
+.pink {
+  color: var(--darkpink);
+  font-style: italic;
+}
+
+.description {
+  color: #967187;
+  font-size: 14px;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+
+.divider {
+  width: 55px;
+  height: 3px;
+  background: #f3b0cd;
+  border-radius: 10px;
+  margin: 22px auto;
+}
+
+/* Countdown */
+
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 8px;
+  margin: 24px 0;
+}
+
+.time-box {
+  padding: 14px 4px;
+  border-radius: 15px;
+  background: linear-gradient(145deg,#fff1f7,#ffe2ed);
+  border: 1px solid #f8d4e3;
+  box-shadow: 0 5px 15px rgba(207,115,158,.08);
+}
+
+.time-number {
+  font-size: clamp(22px,6vw,29px);
+  font-weight: 800;
+  color: #b74d81;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-label {
+  font-size: 9px;
+  color: #aa7992;
+  letter-spacing: 1px;
+  margin-top: 5px;
+  font-weight: 700;
+}
+
+.birthday-note {
+  font-family: 'Playfair Display',serif;
+  color: #bd6c95;
+  font-size: 17px;
+  font-style: italic;
+  margin-bottom: 25px;
+}
+
+.question-intro {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 15px 0 18px;
+}
+
+.locked-box {
+  padding: 18px 16px;
+  border-radius: 18px;
+  background: linear-gradient(145deg,#fff4f9,#ffe9f2);
+  border: 1px solid #f5cde0;
+  margin-top: 10px;
+}
+
+.locked-message {
+  font-size: 15px;
+  font-weight: 600;
+  color: #8f4b6e;
+  line-height: 1.6;
+}
+
+.locked-box .btn {
+  margin-top: 16px;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  font-size: 15px;
+  font-weight: 800;
+  transition: .3s;
+}
+
+.btn-primary {
+  background: linear-gradient(110deg,#f39bc1,#d96b9e);
+  color: white;
+  box-shadow: 0 9px 23px rgba(210,95,149,.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 27px rgba(210,95,149,.35);
+}
+
+.btn:active { transform: scale(.97); }
+
+.btn:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.btn-row .btn { flex: 1; }
+
+.btn-no {
+  background: #fff;
+  color: #a46e88;
+  border: 1px solid #f1cddd;
+}
+
+.footer {
+  color: #bd99ad;
+  font-size: 10px;
+  letter-spacing: 1px;
+  margin-top: 25px;
+}
+
+/* Question typing */
+
+.typing-text {
+  font-family: 'Playfair Display',serif;
+  font-size: clamp(26px,7vw,34px);
+  line-height: 1.45;
+  min-height: 100px;
+  margin: 20px 0;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 27px;
+  background: #d96b9e;
+  animation: blink .7s infinite;
+  vertical-align: middle;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
+
+.choices {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0;
+  opacity: 0;
+  transform: translateY(15px);
+  transition: .6s;
+  pointer-events: none;
+}
+
+.choices.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.choice {
+  background: white;
+  color: #81536c;
+  border: 1px solid #f1d1e0;
+  border-radius: 15px;
+  padding: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  transition: .25s;
+}
+
+.choice.selected {
+  background: #ffe6f1;
+  border: 2px solid #e77eae;
+  color: #b84d80;
+}
+
+.submit {
+  opacity: 0;
+  pointer-events: none;
+  transition: .4s;
+}
+
+.submit.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* NO page */
+
+.sad-icon {
+  font-size: 65px;
+  margin-bottom: 20px;
+  animation: heartbeat 2s infinite;
+}
+
+.sad-text {
+  color: #9c7188;
+  font-size: 15px;
+  line-height: 1.9;
+  margin-bottom: 25px;
+}
+
+/* Confirmation */
+
+.success-icon {
+  font-size: 65px;
+  margin-bottom: 20px;
+  animation: heartbeat 1.5s infinite;
+}
+
+#saveStatus,
+#questionStatus {
+  min-height: 20px;
+  font-size: 12px;
+  color: #b34b7c;
+  margin-top: 12px;
+}
+
+@media(max-width:370px) {
+  .card { padding: 28px 17px; }
+  .time-box { padding: 11px 2px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </head>
 
 <body>
-  <div class="orb one" aria-hidden="true"></div>
-  <div class="orb two" aria-hidden="true"></div>
 
-  <header>
-    <div class="brand">
-      <img src="image_1778688021380.jpg" alt="Aryanta logo">
-      ARYANTA<span>.</span>
+<div class="background">
+  <div class="blob one"></div>
+  <div class="blob two"></div>
+</div>
+<div id="particles"></div>
+
+<main class="page">
+
+  <!-- PAGE 0: LOADING -->
+  <section class="card" id="loadingPage">
+    <div class="top-icon">🎀</div>
+    <div class="eyebrow">✦ PREPARING YOUR SURPRISE ✦</div>
+    <h2>Just a moment...</h2>
+    <p class="description" style="margin-bottom: 10px;">
+      Loading your special birthday countdown 💗
+    </p>
+    <div class="loader-dots" aria-label="Loading">
+      <span></span>
+      <span></span>
+      <span></span>
     </div>
+  </section>
 
-    <div class="status">
-      <span class="dot"></span>
-      COMING SOON
-    </div>
-  </header>
 
-  <main>
-    <div class="hero-image">
-      <img src="image_1778688021380.jpg" alt="Aryanta">
-    </div>
+  <!-- PAGE 1: COUNTDOWN -->
+  <section class="card hidden" id="home">
 
-    <div class="eyebrow">
-      <span>✦</span> Something new is coming
-    </div>
+    <div class="top-icon">🎀</div>
+    <div class="eyebrow">✦ A SPECIAL DAY IS APPROACHING ✦</div>
 
-    <h1>
-      We're building
-      <span class="gradient">the future.</span>
-    </h1>
+    <h1>Hey, <span class="pink" id="displayName">Sanaviya</span>!</h1>
 
     <p class="description">
-      Great things take time. We're working behind the scenes
-      to bring you something amazing. Aryanta is getting ready
-      for its next big chapter.
+      Your birthday is coming soon! 🥹<br>
+      Someone is secretly excited for your special day.
     </p>
 
-    <section class="progress-card" aria-label="Website preparation status">
-      <div class="progress-top">
-        <span>Website status</span>
-        <span>Under construction</span>
-      </div>
+    <div class="divider"></div>
 
-      <div class="track">
-        <div class="bar"></div>
-      </div>
+    <div class="eyebrow">COUNTING EVERY SECOND UNTIL YOUR DAY</div>
 
-      <div class="note">
-        Building something special for you. Stay tuned.
+    <div class="countdown">
+      <div class="time-box">
+        <div class="time-number" id="days">00</div>
+        <div class="time-label">DAYS</div>
       </div>
-    </section>
-
-    <div class="bottom-message">
-      A new experience is on the way. <strong>See you soon!</strong>
+      <div class="time-box">
+        <div class="time-number" id="hours">00</div>
+        <div class="time-label">HOURS</div>
+      </div>
+      <div class="time-box">
+        <div class="time-number" id="minutes">00</div>
+        <div class="time-label">MINS</div>
+      </div>
+      <div class="time-box">
+        <div class="time-number" id="seconds">00</div>
+        <div class="time-label">SECS</div>
+      </div>
     </div>
 
-    <div class="footer-actions">
-      <button class="action-button primary" id="supportOpen" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
-             aria-hidden="true">
-          <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"></path>
-        </svg>
-        Get Support
+    <div class="birthday-note">
+      A little magic is waiting for you... ✨
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Shown before she answers -->
+    <div id="questionPrompt">
+      <div class="question-intro">
+        Can I ask one question to you? 🥺
+      </div>
+
+      <button class="btn btn-primary" id="yesStart">
+        Yes, of course! 💗
+      </button>
+
+      <div class="btn-row">
+        <button class="btn btn-no" id="noStart">No 🙈</button>
+      </div>
+    </div>
+
+    <!-- Shown once she answers (locked state) -->
+    <div id="lockedBox" class="locked-box hidden">
+      <p class="locked-message" id="lockedMessage">
+        Hey Sanaviya, visit this page after the timer ends! 💗
+      </p>
+      <button class="btn btn-primary hidden" id="visitBtn">
+        Visit 💗
       </button>
     </div>
 
-    <div class="follow-label">Follow us on</div>
+    <div id="saveStatus"></div>
 
-    <div class="social-links">
-      <a class="social-link social-item" data-social="instagram"
-         href="#" aria-label="Instagram">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
-          <circle cx="12" cy="12" r="4"></circle>
-          <circle cx="17.5" cy="6.5" r="1" fill="currentColor"></circle>
-        </svg>
-      </a>
+    <div class="footer">MADE WITH LOVE · JUST FOR YOU ♡</div>
+  </section>
 
-      <a class="social-link social-item" data-social="facebook"
-         href="#" aria-label="Facebook">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M13.4 21v-8.2h2.8l.4-3.2h-3.2v-2c0-.9.3-1.5 1.6-1.5h1.7V3.2c-.3 0-1.3-.2-2.5-.2-2.5 0-4.2 1.5-4.2 4.3v2.3H7.2v3.2H10V21z"></path>
-        </svg>
-      </a>
 
-      <a class="social-link social-item" data-social="x"
-         href="#" aria-label="X">
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M18.9 2H22l-6.8 7.8L23.2 22h-6.3L12 14.6 5.6 22H2.4l7.3-8.4L1.8 2h6.5l4.5 6.8zm-1.1 17.8h1.7L7.3 4.1H5.5z"></path>
-        </svg>
-      </a>
+  <!-- PAGE 2: NO RESPONSE -->
+  <section class="card hidden" id="sadPage">
+
+    <div class="sad-icon">🥺💔</div>
+    <div class="eyebrow">OH NOOO!</div>
+
+    <h2>What? You selected <span class="pink">NO?</span></h2>
+
+    <p class="sad-text">
+      I'm sad now... 🥺<br>
+      I just wanted to ask you one little question.<br><br>
+      You don't even want to listen to me?
+      <br><br>
+      Pleaseee? 💗
+    </p>
+
+    <button class="btn btn-primary" id="tryAgain">
+      Okay, ask me! 🥹
+    </button>
+
+    <div class="footer">MY HEART IS A LITTLE SAD NOW ♡</div>
+  </section>
+
+
+  <!-- PAGE 3: NAME QUESTION -->
+  <section class="card hidden" id="questionPage">
+
+    <div class="top-icon">💌</div>
+    <div class="eyebrow">✦ JUST ONE LITTLE QUESTION ✦</div>
+
+    <div class="typing-text">
+      <span id="typed"></span><span class="cursor"></span>
     </div>
-  </main>
 
-  <footer>
-    <span>© <span id="year"></span> <span class="domain">ARYANTA</span></span>
-    <span>Made for what's next ✦</span>
-  </footer>
+    <p class="description">
+      Choose whichever name you love the most. 💕
+    </p>
 
-  <!-- Custom support popup -->
-  <div class="support-overlay" id="supportOverlay"
-       role="dialog" aria-modal="true"
-       aria-labelledby="supportTitle" aria-hidden="true">
-    <div class="support-popup">
-      <button class="support-close" id="supportClose"
-              type="button" aria-label="Close popup">&times;</button>
-
-      <div class="support-symbol">✦</div>
-      <h2 id="supportTitle">We're here to help.</h2>
-      <p id="supportDescription">
-        Contact the Aryanta team using the details below. We'll do our best to assist you.
-      </p>
-
-      <div class="support-detail">
-        <div class="support-detail-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="5" width="18" height="14" rx="2"></rect>
-            <path d="m3 7 9 6 9-6"></path>
-          </svg>
-        </div>
-        <div>
-          <small>Email support</small>
-          <a href="mailto:official.aryanta@gmail.com">official.aryanta@gmail.com</a>
-        </div>
-      </div>
-
-      <div class="support-detail">
-        <div class="support-detail-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
-               stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"></path>
-          </svg>
-        </div>
-        <div>
-          <small>Phone support</small>
-          <a href="tel:+918603467878">+91 86034 67878</a>
-        </div>
-      </div>
-
-      <p class="support-note">Aryanta Support · We're happy to help.</p>
+    <div class="choices" id="choices">
+      <button class="choice" data-name="Sana">Sana 🌷</button>
+      <button class="choice" data-name="Sanaviya">Sanaviya 🦋</button>
+      <button class="choice" data-name="Naviya">Naviya ✨</button>
     </div>
-  </div>
 
-  <script>
-    // Copyright year
-    document.getElementById("year").textContent =
-      new Date().getFullYear();
+    <button class="btn btn-primary submit" id="submit" disabled>
+      Submit my answer 💗
+    </button>
 
-    const themeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+    <div id="questionStatus"></div>
 
-    function updateThemeColor() {
-      document.querySelector('meta[name="theme-color"]').content =
-        themeQuery.matches ? "#080a10" : "#f7f8fc";
+    <div class="footer">YOUR ANSWER MATTERS TO ME ♡</div>
+  </section>
+
+
+  <!-- PAGE 4: SUCCESS -->
+  <section class="card hidden" id="successPage">
+
+    <div class="success-icon">💖</div>
+    <div class="eyebrow">✦ ANSWER RECEIVED ✦</div>
+
+    <h2>Yayyy! <span class="pink">Thank you!</span></h2>
+
+    <p class="description">
+      From now on, I'll call you
+      <br><br>
+      <strong id="finalName" style="font-size:27px;color:#c85b91"></strong>
+      <br><br>
+      I hope this little surprise makes you smile. 🥹
+    </p>
+
+    <div class="divider"></div>
+    <div class="birthday-note">Your special countdown continues... ✨</div>
+
+    <button class="btn btn-primary" id="backHome">
+      Back to my birthday countdown 💗
+    </button>
+
+    <div class="footer">WITH LOVE, ALWAYS ♡</div>
+  </section>
+
+</main>
+
+
+<script type="module">
+
+// FIREBASE SDK
+import { initializeApp }
+  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+import {
+  getDatabase,
+  ref,
+  set,
+  update,
+  push,
+  get
+} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+
+// YOUR FIREBASE CONFIG
+const firebaseConfig = {
+  apiKey: "AIzaSyA2LFjhw79KbX8uAToobgj732aYOsuy74k",
+  authDomain: "vote-3df4d.firebaseapp.com",
+  databaseURL: "https://vote-3df4d-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "vote-3df4d",
+  storageBucket: "vote-3df4d.firebasestorage.app",
+  messagingSenderId: "39376456060",
+  appId: "1:39376456060:web:f1423fbddff9eebceb3cf9",
+  measurementId: "G-YLTL5SLBCF"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+
+// ==================================
+// CONFIGURATION - BIRTHDAY & REDIRECT
+// ==================================
+
+// Birthday: 8 December 2026, India (IST) midnight
+const BIRTHDAY = "2026-12-08T00:00:00+05:30";
+const REDIRECT_URL = "https://aryanta.in/love";
+
+
+// ==================================
+// VISITOR SESSION
+// ==================================
+
+const STORAGE_KEY = "sana_birthday_visitor";
+
+let visitorId = localStorage.getItem(STORAGE_KEY);
+
+if (!visitorId) {
+  visitorId = push(ref(db, "birthdayResponses/visitors")).key;
+  localStorage.setItem(STORAGE_KEY, visitorId);
+}
+
+const visitorRef = ref(db, "birthdayResponses/visitors/" + visitorId);
+const nowISO = () => new Date().toISOString();
+
+let target = new Date(BIRTHDAY).getTime();
+let questionStartedAt = null;
+let selectedName = "";
+let currentSavedName = "Sanaviya";
+let isLocked = false;
+let saving = false;
+let databaseReady = false;
+
+
+// ==================================
+// PAGE NAVIGATION
+// ==================================
+
+const pages = [
+  "loadingPage",
+  "home",
+  "sadPage",
+  "questionPage",
+  "successPage"
+];
+
+function showPage(pageId) {
+  pages.forEach(id => {
+    document.getElementById(id).classList.add("hidden");
+  });
+
+  const page = document.getElementById(pageId);
+  page.classList.remove("hidden");
+
+  page.style.animation = "none";
+  void page.offsetWidth;
+  page.style.animation = "enter .7s ease";
+}
+
+
+// ==================================
+// LOCK HOME PAGE UI
+// ==================================
+
+function applyNameAndLockState(name, locked) {
+  currentSavedName = name || "Sanaviya";
+  document.getElementById("displayName").textContent = currentSavedName;
+
+  isLocked = Boolean(locked);
+
+  const questionPrompt = document.getElementById("questionPrompt");
+  const lockedBox = document.getElementById("lockedBox");
+
+  if (isLocked) {
+    questionPrompt.classList.add("hidden");
+    lockedBox.classList.remove("hidden");
+  } else {
+    questionPrompt.classList.remove("hidden");
+    lockedBox.classList.add("hidden");
+  }
+
+  updateCountdown();
+}
+
+
+// ==================================
+// INITIALIZE VISITOR RECORD
+// ==================================
+
+async function initializeVisitor() {
+  try {
+    const snapshot = await get(visitorRef);
+
+    if (snapshot.exists()) {
+      const data = snapshot.val();
+
+      await update(visitorRef, {
+        lastVisitedAt: nowISO()
+      });
+
+      const savedName = data.currentName || data.firstAnswer || "Sanaviya";
+      const alreadyAnswered = Boolean(data.locked || data.firstAnswer);
+
+      applyNameAndLockState(savedName, alreadyAnswered);
+    } else {
+      await set(visitorRef, {
+        firstOpenedAt: nowISO(),
+        lastVisitedAt: nowISO(),
+        currentName: "Sanaviya",
+        initialized: true,
+        locked: false
+      });
+
+      applyNameAndLockState("Sanaviya", false);
     }
 
-    updateThemeColor();
-    themeQuery.addEventListener?.("change", updateThemeColor);
+    databaseReady = true;
+    document.getElementById("saveStatus").textContent =
+      "Your little surprise is ready 💗";
 
-    // Replace the empty strings with Aryanta's real social profile URLs.
-    const SOCIAL_LINKS = {
-      instagram: "",
-      facebook: "",
-      x: ""
-    };
+  } catch (error) {
+    console.error(error);
+    applyNameAndLockState("Sanaviya", false);
+    document.getElementById("saveStatus").textContent =
+      "Database connection issue. Please check Firebase rules.";
+  } finally {
+    showPage("home");
+  }
+}
 
-    (() => {
-      const overlay = document.getElementById("supportOverlay");
-      const openButton = document.getElementById("supportOpen");
-      const closeButton = document.getElementById("supportClose");
-      const title = document.getElementById("supportTitle");
-      const description = document.getElementById("supportDescription");
+initializeVisitor();
 
-      function openPopup(mode = "support", platform = "") {
-        if (mode === "social") {
-          title.textContent = "We're coming soon!";
-          description.textContent =
-            "Aryanta's " + platform +
-            " profile link isn't available yet. Please contact our support team.";
-        } else {
-          title.textContent = "We're here to help.";
-          description.textContent =
-            "Contact the Aryanta team using the details below. We'll do our best to assist you.";
-        }
 
-        overlay.classList.add("open");
-        overlay.setAttribute("aria-hidden", "false");
-        document.body.style.overflow = "hidden";
-        closeButton.focus();
-      }
+// ==================================
+// FIREBASE EVENT LOGGING
+// ==================================
 
-      function closePopup() {
-        overlay.classList.remove("open");
-        overlay.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
-        title.textContent = "We're here to help.";
-        description.textContent =
-          "Contact the Aryanta team using the details below. We'll do our best to assist you.";
-        openButton.focus();
-      }
+async function logEvent(eventName, extra = {}) {
+  const eventRef = push(
+    ref(db, "birthdayResponses/visitors/" + visitorId + "/events")
+  );
 
-      openButton.addEventListener("click", () => openPopup());
+  await set(eventRef, {
+    event: eventName,
+    timestamp: nowISO(),
+    ...extra
+  });
+}
 
-      closeButton.addEventListener("click", closePopup);
 
-      overlay.addEventListener("click", event => {
-        if (event.target === overlay) closePopup();
-      });
+// ==================================
+// COUNTDOWN
+// ==================================
 
-      document.addEventListener("keydown", event => {
-        if (event.key === "Escape" && overlay.classList.contains("open")) {
-          closePopup();
-        }
-      });
+function updateCountdown() {
+  const remaining = target - Date.now();
+  const lockedMessage = document.getElementById("lockedMessage");
+  const visitBtn = document.getElementById("visitBtn");
 
-      document.querySelectorAll(".social-item").forEach(link => {
-        link.addEventListener("click", event => {
-          event.preventDefault();
+  if (remaining <= 0) {
+    document.getElementById("days").textContent = "00";
+    document.getElementById("hours").textContent = "00";
+    document.getElementById("minutes").textContent = "00";
+    document.getElementById("seconds").textContent = "00";
 
-          const platform = link.dataset.social;
-          const url = (SOCIAL_LINKS[platform] || "").trim();
+    document.querySelector(".birthday-note").textContent =
+      "Happy Birthday! It's your special day! 🎂";
 
-          // Only open recognized HTTPS social profile URLs.
-          const validHosts = {
-            instagram: ["instagram.com", "www.instagram.com"],
-            facebook: ["facebook.com", "www.facebook.com", "m.facebook.com"],
-            x: ["x.com", "www.x.com", "twitter.com", "www.twitter.com"]
-          };
+    if (isLocked) {
+      lockedMessage.textContent =
+        `Hey ${currentSavedName}, the timer has ended! Your surprise is ready 🎀`;
+      visitBtn.classList.remove("hidden");
+    }
 
-          let safeUrl = "";
+    return;
+  }
 
-          try {
-            const parsed = new URL(url);
-            if (
-              parsed.protocol === "https:" &&
-              validHosts[platform]?.includes(parsed.hostname)
-            ) {
-              safeUrl = parsed.href;
-            }
-          } catch (_) {
-            // Missing or invalid profile URL: show the custom popup.
-          }
+  const days = Math.floor(remaining / 86400000);
+  const hours = Math.floor((remaining % 86400000) / 3600000);
+  const minutes = Math.floor((remaining % 3600000) / 60000);
+  const seconds = Math.floor((remaining % 60000) / 1000);
 
-          if (safeUrl) {
-            window.open(safeUrl, "_blank", "noopener,noreferrer");
-          } else {
-            const names = {
-              instagram: "Instagram",
-              facebook: "Facebook",
-              x: "X"
-            };
-            openPopup("social", names[platform] || platform);
-          }
-        });
-      });
-    })();
-  </script>
+  document.getElementById("days").textContent = String(days).padStart(2, "0");
+  document.getElementById("hours").textContent = String(hours).padStart(2, "0");
+  document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
+  document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
+
+  if (isLocked) {
+    lockedMessage.textContent =
+      `Hey ${currentSavedName}, visit this page after the timer ends! 💗`;
+    visitBtn.classList.add("hidden");
+  }
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+
+// ==================================
+// CONSOLE TEST HELPER
+// ==================================
+
+window.end = () => {
+  target = Date.now() - 1000;
+  applyNameAndLockState(currentSavedName, true);
+  showPage("home");
+};
+
+
+// ==================================
+// VISIT BUTTON REDIRECT
+// ==================================
+
+document.getElementById("visitBtn").addEventListener("click", () => {
+  window.location.href = REDIRECT_URL;
+});
+
+
+// ==================================
+// YES BUTTON
+// ==================================
+
+document.getElementById("yesStart").addEventListener("click", async () => {
+  if (isLocked) return;
+
+  questionStartedAt = Date.now();
+  showPage("questionPage");
+
+  try {
+    await logEvent("yes_clicked");
+  } catch (error) {
+    console.error("Could not record YES:", error);
+  }
+
+  startTyping();
+});
+
+
+// ==================================
+// NO BUTTON
+// ==================================
+
+document.getElementById("noStart").addEventListener("click", async () => {
+  if (isLocked) return;
+
+  showPage("sadPage");
+
+  try {
+    await logEvent("no_clicked");
+  } catch (error) {
+    console.error("Could not record NO:", error);
+  }
+});
+
+
+// ==================================
+// TRY AGAIN
+// ==================================
+
+document.getElementById("tryAgain").addEventListener("click", async () => {
+  if (isLocked) return;
+
+  questionStartedAt = Date.now();
+
+  try {
+    await logEvent("yes_after_no");
+  } catch (error) {
+    console.error(error);
+  }
+
+  showPage("questionPage");
+  startTyping();
+});
+
+
+// ==================================
+// TYPING ANIMATION
+// ==================================
+
+const question = "Before we begin... what should I call you?";
+let typingTimer;
+
+function startTyping() {
+  clearInterval(typingTimer);
+
+  const typed = document.getElementById("typed");
+  const choices = document.getElementById("choices");
+
+  typed.textContent = "";
+  choices.classList.remove("visible");
+
+  document.querySelectorAll(".choice").forEach(button => {
+    button.classList.remove("selected");
+  });
+
+  selectedName = "";
+
+  const submit = document.getElementById("submit");
+  submit.disabled = true;
+  submit.classList.remove("visible");
+  submit.textContent = "Submit my answer 💗";
+
+  document.getElementById("questionStatus").textContent = "";
+
+  let index = 0;
+
+  typingTimer = setInterval(() => {
+    typed.textContent = question.slice(0, index + 1);
+    index++;
+
+    if (index >= question.length) {
+      clearInterval(typingTimer);
+      setTimeout(() => {
+        choices.classList.add("visible");
+      }, 400);
+    }
+  }, 65);
+}
+
+
+// ==================================
+// NAME SELECTION
+// ==================================
+
+document.querySelectorAll(".choice").forEach(button => {
+  button.addEventListener("click", () => {
+    if (isLocked) return;
+
+    selectedName = button.dataset.name;
+
+    document.querySelectorAll(".choice").forEach(item => {
+      item.classList.remove("selected");
+    });
+
+    button.classList.add("selected");
+
+    const submit = document.getElementById("submit");
+    submit.disabled = false;
+    submit.classList.add("visible");
+  });
+});
+
+
+// ==================================
+// SUBMIT ANSWER TO FIREBASE
+// ==================================
+
+document.getElementById("submit").addEventListener("click", async () => {
+  if (!selectedName || saving || isLocked) return;
+
+  if (!databaseReady) {
+    document.getElementById("questionStatus").textContent =
+      "Please wait for the database connection and try again.";
+    return;
+  }
+
+  saving = true;
+
+  const submit = document.getElementById("submit");
+  submit.disabled = true;
+  submit.textContent = "Saving your answer... 💗";
+
+  const submittedAt = nowISO();
+  const elapsedMs = questionStartedAt
+    ? Math.max(0, Date.now() - questionStartedAt)
+    : null;
+
+  try {
+    await update(visitorRef, {
+      firstAnswer: selectedName,
+      firstSubmittedAt: submittedAt,
+      firstElapsedMs: elapsedMs,
+      currentName: selectedName,
+      locked: true,
+      totalSubmissions: 1
+    });
+
+    applyNameAndLockState(selectedName, true);
+    document.getElementById("finalName").textContent = selectedName;
+
+    await logEvent("answer_submitted", {
+      selectedName: selectedName,
+      elapsedMs: elapsedMs
+    });
+
+    showPage("successPage");
+
+  } catch (error) {
+    console.error("Firebase error:", error);
+
+    document.getElementById("questionStatus").textContent =
+      "Couldn't save your answer. Please try again.";
+
+    submit.disabled = false;
+    submit.textContent = "Try again 💗";
+  } finally {
+    saving = false;
+  }
+});
+
+
+// ==================================
+// BACK TO COUNTDOWN
+// ==================================
+
+document.getElementById("backHome").addEventListener("click", () => {
+  showPage("home");
+});
+
+
+// ==================================
+// FLOATING HEARTS AND FLOWERS
+// ==================================
+
+const particleContainer = document.getElementById("particles");
+const symbols = ["♡", "♥", "✿", "✧", "🌸", "💕"];
+
+for (let i = 0; i < 28; i++) {
+  const particle = document.createElement("span");
+
+  particle.className = "particle";
+  particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+  particle.style.left = Math.random() * 100 + "%";
+  particle.style.fontSize = (12 + Math.random() * 17) + "px";
+  particle.style.color = "#e68bb4";
+  particle.style.animationDuration = (9 + Math.random() * 13) + "s";
+  particle.style.animationDelay = (Math.random() * 15) + "s";
+
+  particleContainer.appendChild(particle);
+}
+
+</script>
+
 </body>
 </html>
