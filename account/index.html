@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Aryanta — Gym Management Software</title>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    :root {
+      --bg: #eff6ff;
+      --white: #ffffff;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --error: #dc2626;
+      --success: #16a34a;
+      --warn: #d97706;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { margin: 0; min-width: 1024px; min-height: 100vh; background: var(--bg); color: var(--text); }
+
+    .auth-wrapper { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 32px; }
+    .container {
+      width: 1080px; min-height: 620px; background: var(--white); border: 1px solid var(--border);
+      border-radius: 12px; display: grid; grid-template-columns: 340px 1fr; overflow: hidden;
+      box-shadow: 0 16px 40px rgba(37, 99, 235, 0.12);
+    }
+    .left-panel {
+      background: linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: var(--white); padding: 40px 32px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+    .brand-logo { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: var(--white); padding: 2px; }
+    .brand { font-size: 24px; font-weight: 800; letter-spacing: 1px; }
+    .left-panel h1 { font-size: 26px; margin: 0 0 12px; line-height: 1.3; }
+    .left-panel p { font-size: 14px; line-height: 1.6; color: var(--blue-soft); margin: 0 0 24px; }
+    .features { list-style: none; padding: 0; margin: 0; font-size: 13.5px; color: var(--blue-soft); }
+    .features li { padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+    .left-footer { font-size: 12px; color: var(--blue-soft); opacity: 0.85; }
+    .right-panel { padding: 36px 42px; display: flex; flex-direction: column; justify-content: center; background: var(--white); }
+
+    .portal-wrapper { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
+    .portal-topbar {
+      height: 66px; flex-shrink: 0; background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .portal-topbar-left { display: flex; align-items: center; gap: 12px; }
+    .portal-logo { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+    .portal-brand { font-size: 20px; font-weight: 800; color: var(--blue-dark); letter-spacing: 0.5px; }
+    .portal-body { flex: 1; overflow: hidden; display: grid; grid-template-columns: 230px 1fr; }
+
+    .portal-sidebar {
+      background: var(--white); border-right: 1px solid var(--border); height: 100%;
+      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .sidebar-nav-group { display: flex; flex-direction: column; gap: 6px; }
+    .side-link {
+      background: none; border: none; text-align: left; padding: 10px 14px; font-size: 14.5px;
+      font-weight: 600; color: var(--muted); cursor: pointer; border-left: 3px solid transparent; transition: all 0.2s ease;
+    }
+    .side-link:hover { color: var(--blue); }
+    .side-link.active { color: var(--blue-dark); border-left-color: var(--blue); background: var(--bg); }
+
+    .portal-content { height: 100%; overflow-y: auto; padding: 32px 44px; }
+    .portal-tab { display: none; animation: fadeSlide 0.25s ease; }
+    .portal-tab.active { display: block; }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .step { display: none; animation: fadeSlide 0.25s ease; }
+    .step.active { display: block; }
+    h2 { margin: 0 0 6px; font-size: 22px; }
+    .subtext { margin: 0 0 20px; font-size: 14px; color: var(--muted); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; max-width: 560px; }
+    .form-group { margin-bottom: 14px; max-width: 560px; }
+    .form-grid .form-group { margin-bottom: 0; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
+      font-size: 14px; color: var(--text); background: var(--white);
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-soft); }
+    input[readonly] { background: #f1f5f9; color: var(--muted); }
+
+    .btn {
+      padding: 10px 20px; background: var(--blue); color: var(--white); border: none;
+      border-radius: 6px; font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 8px; transition: background 0.2s;
+    }
+    .btn:hover { background: var(--blue-dark); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-outline { background: var(--white); color: var(--blue); border: 1px solid var(--blue); margin-left: 8px; }
+    .btn-outline:hover { background: var(--bg); }
+    .btn-sms { background: #0f766e; color: var(--white); margin-left: 8px; }
+    .btn-sms:hover { background: #115e59; }
+    .btn-danger { background: var(--error); color: var(--white); margin-left: 8px; }
+
+    .text-btn { background: none; border: none; color: var(--blue); font-size: 14px; font-weight: 600; cursor: pointer; padding: 0; }
+    .text-btn:hover { text-decoration: underline; }
+    .divider { max-width: 460px; border-top: 1px solid var(--border); margin: 20px 0 0; padding-top: 16px; font-size: 14px; color: var(--muted); }
+    .status { margin-top: 14px; font-size: 14px; line-height: 1.5; }
+    .status.error { color: var(--error); }
+    .status.success { color: var(--success); }
+    .status.warn { color: var(--warn); }
+
+    .card { background: var(--white); border: 1px solid var(--border); border-radius: 8px; padding: 22px; margin-bottom: 20px; }
+
+    .collapsible-header { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .collapsible-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, opacity 0.35s ease; opacity: 0; }
+    .collapsible-body.open { max-height: 800px; opacity: 1; margin-top: 16px; }
+
+    .preview-row { display: none; align-items: center; gap: 12px; margin-top: 8px; }
+    .logo-preview { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+
+    .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .meta-box { background: var(--bg); border: 1px solid var(--blue-soft); border-radius: 8px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
+    .meta-box strong { display: block; color: var(--blue-dark); font-size: 15px; margin-top: 4px; }
+
+    .toggle-bar { display: inline-flex; border: 1px solid var(--blue); border-radius: 6px; overflow: hidden; margin-bottom: 18px; }
+    .toggle-btn { padding: 8px 18px; background: var(--white); color: var(--blue); border: none; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    .toggle-btn.active { background: var(--blue); color: var(--white); }
+
+    .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .plan-card { border: 1px solid var(--border); border-radius: 8px; padding: 18px 16px; display: flex; flex-direction: column; justify-content: space-between; background: var(--bg); }
+    .plan-card.featured { border: 2px solid var(--blue); background: var(--white); }
+    .plan-card h3 { margin: 0 0 4px; font-size: 16px; color: var(--blue-dark); }
+    .plan-price { font-size: 19px; font-weight: 700; margin-bottom: 6px; }
+    .promo-badge { display: inline-block; background: var(--blue-soft); color: var(--blue-dark); font-size: 11.5px; font-weight: 700; padding: 4px 8px; border-radius: 4px; margin-bottom: 10px; line-height: 1.3; }
+    .plan-subtitle { font-size: 12px; font-weight: 600; color: var(--blue); margin-bottom: 6px; }
+    .plan-features { list-style: none; padding: 0; margin: 0 0 14px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .plan-features li::before { content: "✓ "; color: var(--blue); font-weight: 700; }
+    .plan-card .btn { width: 100%; padding: 9px; margin-top: auto; }
+
+    table.data-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .data-table th, .data-table td { border: 1px solid var(--border); padding: 9px 12px; text-align: left; }
+    .data-table th { background: var(--bg); color: var(--blue-dark); }
+    .data-table td.amt, .data-table th.amt { text-align: right; }
+    .data-table tr.total-row td { font-weight: 700; font-size: 15px; background: var(--bg); }
+
+    .sec-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .sec-row:last-child { border-bottom: none; }
+    .sec-title { font-weight: 600; font-size: 14.5px; }
+    .sec-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .sec-toggle { width: 20px; height: 20px; accent-color: var(--blue); cursor: pointer; }
+
+    .storage-box { background: var(--bg); border: 1px solid var(--blue-soft); border-radius: 8px; padding: 22px; margin-bottom: 20px; }
+    .storage-total { font-size: 24px; font-weight: 800; color: var(--blue-dark); margin-bottom: 6px; }
+    .progress-track { width: 100%; height: 12px; background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 12px 0; }
+    .progress-fill { height: 100%; background: var(--blue); width: 0%; transition: width 0.4s ease; }
+
+    .locked-box { text-align: center; padding: 40px 24px; background: var(--bg); border: 1px dashed var(--blue); border-radius: 8px; }
+
+    .upload-box {
+      border: 2px dashed var(--blue); border-radius: 8px; padding: 12px 16px; background: var(--bg);
+      display: flex; align-items: center; justify-content: space-between; max-width: 560px;
+    }
+    .upload-label {
+      display: inline-block; padding: 8px 16px; background: var(--blue); color: var(--white);
+      border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; margin: 0;
+    }
+    .upload-label:hover { background: var(--blue-dark); }
+    .upload-preview {
+      margin-top: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px;
+      background: var(--white); display: none; align-items: center; justify-content: space-between; max-width: 560px;
+    }
+
+    .ticket-grid { display: flex; flex-direction: column; gap: 12px; }
+    .ticket-box {
+      border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 8px;
+      padding: 16px 20px; background: var(--white); cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center; transition: box-shadow 0.2s, transform 0.15s;
+    }
+    .ticket-box:hover { box-shadow: 0 6px 18px rgba(37, 99, 235, 0.12); transform: translateY(-1px); }
+    .ticket-box.closed { border-left-color: var(--muted); opacity: 0.85; }
+    .badge-pill { padding: 4px 12px; border-radius: 14px; font-size: 12px; font-weight: 700; }
+    .badge-active { background: var(--blue-soft); color: var(--blue-dark); }
+    .badge-reply { background: #dcfce7; color: var(--success); margin-right: 8px; }
+    .badge-closed { background: #e2e8f0; color: var(--muted); }
+    .badge-cancelled { background: #fee2e2; color: var(--error); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
+      justify-content: center; align-items: center; z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 640px; max-height: 85vh; overflow-y: auto; background: var(--white);
+      border-radius: 10px; padding: 24px 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: fadeSlide 0.25s ease;
+    }
+    .close-x {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      width: 32px; height: 32px; border-radius: 6px; font-size: 18px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .close-x:hover { background: var(--error); color: var(--white); border-color: var(--error); }
+
+    .loading-overlay {
+      position: fixed; inset: 0; background: rgba(255, 255, 255, 0.88); display: none;
+      justify-content: center; align-items: center; flex-direction: column; z-index: 1000;
+    }
+    .loading-overlay.show { display: flex; }
+    .spinner {
+      width: 42px; height: 42px; border: 4px solid var(--blue-soft); border-top-color: var(--blue);
+      border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .invoice-box { border: 1px solid var(--border); border-radius: 8px; padding: 24px; background: var(--white); page-break-inside: avoid; }
+    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--blue); padding-bottom: 14px; margin-bottom: 16px; }
+    .company-brand { display: flex; align-items: center; gap: 12px; }
+    .invoice-logo { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
+    .company-details h3 { margin: 0; font-size: 20px; color: var(--blue-dark); }
+    .company-details p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+    .invoice-meta { text-align: right; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .customer-bar { background: var(--bg); padding: 10px 14px; border-radius: 6px; font-size: 13px; display: flex; justify-content: space-between; margin-bottom: 16px; }
+
+    .success-anim-wrap { text-align: center; padding: 24px 0; }
+    .checkmark-circle {
+      width: 74px; height: 74px; border-radius: 50%; background: var(--success); color: var(--white);
+      font-size: 38px; display: inline-flex; align-items: center; justify-content: center;
+      animation: popIn 0.5s ease-out forwards; margin-bottom: 14px;
+    }
+    @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+
+    @page { size: A4; margin: 10mm; }
+    @media print {
+      body { background: #fff; padding: 0; min-width: 0; margin: 0; }
+      .left-panel, .portal-topbar, .portal-sidebar, .no-print, .modal-backdrop, .loading-overlay { display: none !important; }
+      .auth-wrapper, .portal-wrapper { display: block !important; padding: 0; min-height: auto; height: auto; overflow: visible; }
+      .container, .portal-body { display: block; border: none; box-shadow: none; width: 100%; min-height: auto; overflow: visible; }
+      .right-panel, .portal-content { padding: 0; max-width: 100%; height: auto; overflow: visible; }
+      .step, .portal-tab { display: none !important; }
+      #step-billing, #portal-billing-overlay { display: block !important; }
+      .invoice-box { border: 1px solid #cbd5e1; padding: 16px; page-break-inside: avoid; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="loading-overlay" id="globalLoader">
+    <div class="spinner"></div>
+    <div id="loaderText" style="font-weight:600; color:var(--blue-dark);">Loading...</div>
+  </div>
+
+  <div class="auth-wrapper" id="authWrapper">
+    <div class="container">
+      <aside class="left-panel">
+        <div>
+          <div class="brand-row">
+            <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="brand-logo" />
+            <div class="brand">ARYANTA</div>
+          </div>
+          <h1>Welcome to Aryanta</h1>
+          <p>Join the software and manage your gym anywhere by your mobile or laptop.</p>
+          <ul class="features">
+            <li>Manage members, attendance &amp; billing</li>
+            <li>Works on mobile and laptop anywhere</li>
+            <li>Encrypted 6-digit Email &amp; SMS OTP</li>
+            <li>Instant invoice &amp; Razorpay checkout</li>
+          </ul>
+        </div>
+        <div class="left-footer">Aryanta Gym Software • New Town, Kolkata</div>
+      </aside>
+
+      <main class="right-panel">
+        <section id="step-login" class="step active">
+          <h2>Login to Your Account</h2>
+          <p class="subtext">Enter your phone number or email and password.</p>
+          <div class="form-group"><label>Phone Number or Email</label><input type="text" id="loginIdentifier" placeholder="Enter phone number or email" /></div>
+          <div class="form-group"><label>Password</label><input type="password" id="loginPassword" placeholder="Enter your password" /></div>
+          <div style="margin-bottom: 14px;"><button class="text-btn" onclick="showStep('step-forgot-email')">Forgot Password?</button></div>
+          <button class="btn" id="loginBtn" onclick="handleLogin()">Login</button>
+          <div id="loginStatus" class="status"></div>
+          <div class="divider">New to Aryanta? <button class="text-btn" onclick="showStep('step-signup-details')">Sign Up Now</button></div>
+        </section>
+
+        <section id="step-signup-details" class="step">
+          <h2>Join Aryanta</h2>
+          <p class="subtext">Enter your details to verify your email with a 6-digit OTP.</p>
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group"><label>Full Name</label><input type="text" id="regName" placeholder="Enter your full name" /></div>
+            <div class="form-group"><label>Gym Name</label><input type="text" id="regGymName" placeholder="Enter your gym name" /></div>
+          </div>
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="Enter email" /></div>
+            <div class="form-group"><label>Phone Number</label><input type="tel" id="regPhone" placeholder="Enter phone number" /></div>
+          </div>
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group"><label>City</label><input type="text" id="regCity" placeholder="Enter city" /></div>
+            <div class="form-group"><label>Pincode</label><input type="text" id="regPincode" maxlength="6" placeholder="Enter pincode" /></div>
+          </div>
+          <button class="btn" id="signupNextBtn" onclick="checkAndStartSignup()">Next</button>
+          <button class="btn btn-outline" onclick="showStep('step-login')">Back to Login</button>
+          <div id="signupDetailsStatus" class="status"></div>
+          <div id="signupActionPrompt" style="margin-top: 10px;"></div>
+        </section>
+
+        <section id="step-otp" class="step">
+          <h2>Enter 6-Digit OTP</h2>
+          <p class="subtext">Enter the 6-digit OTP sent to <strong id="otpEmailDisplay"></strong>.</p>
+          <div class="form-group"><label>6-Digit OTP</label><input type="text" id="otpInput" maxlength="6" placeholder="000000" /></div>
+          <button class="btn" id="verifyOtpBtn" onclick="verifyOtp()">Verify OTP</button>
+          <button class="btn btn-outline" id="resendOtpBtn" onclick="resendOtp()" disabled>Resend OTP</button>
+          <button class="btn btn-sms" id="smsOtpBtn" onclick="getOtpBySms('otpStatus')" disabled>Get OTP by SMS (60s)</button>
+          <div id="otpStatus" class="status"></div>
+        </section>
+
+        <section id="step-signup-password" class="step">
+          <h2>Create Password</h2>
+          <p class="subtext">Your profile is saved! Now set a password for your account.</p>
+          <div class="form-group"><label>Password</label><input type="password" id="regPassword" placeholder="Minimum 6 characters" /></div>
+          <div class="form-group"><label>Confirm Password</label><input type="password" id="regConfirmPassword" placeholder="Confirm password" /></div>
+          <button class="btn" id="savePassBtn" onclick="savePasswordToFirebase()">Next</button>
+          <div id="signupPassStatus" class="status"></div>
+        </section>
+
+        <section id="step-plans" class="step">
+          <h2>Select Subscription Plan</h2>
+          <p class="subtext">New user offer: Pay only the Rs 149 one-time registration charge!</p>
+          <div class="plans-grid">
+            <div class="plan-card">
+              <div>
+                <h3>Basic Plan</h3><div class="plan-price">Rs 299 / month</div>
+                <div class="promo-badge">Get Basic for 3 months FREE just by paying registration charge</div>
+                <ul class="plan-features">
+                  <li>Up to 5GB space</li><li>Member registration</li><li>Membership management</li>
+                  <li>Payment tracking</li><li>Attendance management</li><li>Membership expiry alerts</li>
+                  <li>Basic dashboard</li><li>Invoice generation</li>
+                </ul>
+              </div>
+              <button class="btn" onclick="openBilling('Basic Plan', 299, 3, 'Monthly', false)">Pay &amp; Join</button>
+            </div>
+            <div class="plan-card featured">
+              <div>
+                <h3>Go Plan</h3><div class="plan-price">Rs 399 / month</div>
+                <div class="promo-badge">Get Go for 2 months FREE just by paying registration charge</div>
+                <div class="plan-subtitle">Everything in Basic, plus:</div>
+                <ul class="plan-features">
+                  <li>10GB storage</li><li>Staff management</li><li>Advanced analytics</li>
+                  <li>Expense management</li><li>Automated payment reminders</li><li>Payment reports</li>
+                  <li>Discount &amp; coupon management</li><li>Member profile history</li>
+                  <li>Custom invoice branding</li><li>Data export (Excel/PDF)</li>
+                </ul>
+              </div>
+              <button class="btn" onclick="openBilling('Go Plan', 399, 2, 'Monthly', false)">Pay &amp; Join</button>
+            </div>
+            <div class="plan-card">
+              <div>
+                <h3>Pro Plan</h3><div class="plan-price">Rs 699 / month</div>
+                <div class="promo-badge">Get Pro for 1 month FREE just by paying registration charge</div>
+                <div class="plan-subtitle">Everything in Go Plan, plus:</div>
+                <ul class="plan-features">
+                  <li>Up to 30GB storage</li><li>Access by mobile</li><li>Priority support</li>
+                  <li>Advanced business analytics</li><li>Backup and restore</li>
+                  <li>Advanced financial reports</li><li>Role-based permissions</li>
+                  <li>Automated WhatsApp notifications</li>
+                </ul>
+              </div>
+              <button class="btn" onclick="openBilling('Pro Plan', 699, 1, 'Monthly', false)">Pay &amp; Join</button>
+            </div>
+          </div>
+          <div id="planStatus" class="status"></div>
+        </section>
+
+        <section id="step-billing" class="step"><div id="authBillingMount"></div></section>
+
+        <section id="step-payment-success" class="step">
+          <div class="success-anim-wrap">
+            <div class="checkmark-circle">✓</div>
+            <h2>Payment Successful!</h2>
+            <p class="subtext">Confirmation sent to your email. Invoice #<strong id="paidInvNo"></strong> is ready.</p>
+            <button class="btn" onclick="window.print()">Download Your Invoice</button>
+            <button class="btn btn-outline" onclick="window.location.href='dashboard.html'">Go to Dashboard</button>
+          </div>
+        </section>
+
+        <section id="step-forgot-email" class="step">
+          <h2>Reset Password</h2>
+          <p class="subtext">Enter your registered phone number or email to receive a 6-digit OTP.</p>
+          <div class="form-group"><label>Phone Number or Email</label><input type="text" id="forgotIdentifier" placeholder="Enter registered phone or email" /></div>
+          <button class="btn" id="forgotNextBtn" onclick="startForgotOtp()">Send OTP</button>
+          <button class="btn btn-outline" onclick="showStep('step-login')">Back to Login</button>
+          <div id="forgotEmailStatus" class="status"></div>
+        </section>
+
+        <section id="step-forgot-password" class="step">
+          <h2>Set New Password</h2>
+          <p class="subtext">OTP verified. Enter your new password.</p>
+          <div class="form-group"><label>New Password</label><input type="password" id="newPassword" placeholder="Minimum 6 characters" /></div>
+          <div class="form-group"><label>Confirm New Password</label><input type="password" id="confirmNewPassword" placeholder="Confirm new password" /></div>
+          <button class="btn" id="resetPassBtn" onclick="submitPasswordReset()">Update Password</button>
+          <div id="forgotPassStatus" class="status"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="portal-wrapper" id="portalWrapper">
+    <header class="portal-topbar">
+      <div class="portal-topbar-left">
+        <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="portal-logo" />
+        <div class="portal-brand">ARYANTA</div>
+      </div>
+      <div>
+        <button class="btn" style="margin:0;" onclick="window.location.href='dashboard.html'">Back to Home</button>
+      </div>
+    </header>
+
+    <div class="portal-body">
+      <aside class="portal-sidebar">
+        <div class="sidebar-nav-group">
+          <button class="side-link active" id="nav-details" onclick="switchPortalTab('ptab-details', this)">Your Details</button>
+          <button class="side-link" id="nav-subdetails" onclick="switchPortalTab('ptab-subdetails', this)">Subscription Details</button>
+          <button class="side-link" id="nav-subscription" onclick="switchPortalTab('ptab-subscription', this)">Subscription</button>
+          <button class="side-link" id="nav-customise" onclick="switchPortalTab('ptab-customise', this)">Customise</button>
+          <button class="side-link" id="nav-security" onclick="switchPortalTab('ptab-security', this)">Security</button>
+          <button class="side-link" id="nav-storage" onclick="switchPortalTab('ptab-storage', this)">Storage</button>
+          <button class="side-link" id="nav-support" onclick="switchPortalTab('ptab-support', this)">Support</button>
+        </div>
+        <button class="btn btn-outline" style="margin:0; width:100%;" onclick="logoutPortal()">Logout</button>
+      </aside>
+
+      <main class="portal-content">
+
+        <section id="ptab-details" class="portal-tab active">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px;">
+            <div>
+              <h2>Your Details</h2>
+              <p class="subtext" style="margin-bottom:4px;">Account summary, personal details, and gym branding.</p>
+              <span id="queuedPlanNotice" style="font-size:13.5px; color:var(--blue-dark); font-weight:600;"></span>
+            </div>
+            <button class="btn" style="margin:0;" onclick="switchPortalTab('ptab-subscription', document.getElementById('nav-subscription'))">Recharge / Switch Plan</button>
+          </div>
+
+          <div class="meta-grid" id="accountDatesGrid"></div>
+
+          <div class="card">
+            <h3 style="margin-top:0;">Personal Details</h3>
+            <div class="form-group"><label>Full Name</label><input type="text" id="pEditName" readonly /></div>
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="form-group"><label>Email Address</label><input type="email" id="pEditEmail" readonly /></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" id="pEditPhone" readonly /></div>
+            </div>
+            <div class="form-grid" style="margin-bottom: 14px;">
+              <div class="form-group"><label>City</label><input type="text" id="pEditCity" readonly /></div>
+              <div class="form-group"><label>Pincode</label><input type="text" id="pEditPincode" maxlength="6" readonly /></div>
+            </div>
+
+            <button class="btn" id="enableEditBtn" onclick="unlockProfileEdit()">Edit Details</button>
+            <button class="btn" id="sendEditOtpBtn" onclick="sendProfileEditOtp()" style="display:none;">Verify OTP &amp; Save</button>
+
+            <div id="editOtpBox" style="display:none; margin-top: 18px; border-top: 1px solid var(--border); padding-top: 16px; max-width: 480px;">
+              <div class="form-group"><label>Enter 6-Digit OTP</label><input type="text" id="editOtpInput" maxlength="6" placeholder="000000" /></div>
+              <button class="btn" onclick="confirmProfileEditOtp()">Confirm &amp; Save Changes</button>
+              <button class="btn btn-sms" id="editSmsBtn" onclick="getOtpBySms('pEditStatus')" disabled>Get OTP by SMS (60s)</button>
+            </div>
+            <div id="pEditStatus" class="status"></div>
+          </div>
+
+          <div class="card">
+            <div class="collapsible-header" onclick="toggleGymDetails()">
+              <div>
+                <h3 style="margin:0; color:var(--blue-dark);">Gym Details</h3>
+                <span style="font-size:13px; color:var(--muted);">Click to open or close your gym name, logo, email &amp; phone</span>
+              </div>
+              <button class="btn btn-outline" type="button" id="gymToggleBtn" style="margin:0;">Open</button>
+            </div>
+
+            <div class="collapsible-body" id="gymDetailsBody">
+              <div class="form-group"><label>Gym Name</label><input type="text" id="gymNameInput" placeholder="Enter your gym name" /></div>
+              <div class="form-grid" style="margin-bottom: 14px;">
+                <div class="form-group"><label>Gym Email ID</label><input type="email" id="gymEmailInput" placeholder="gym@example.com" /></div>
+                <div class="form-group"><label>Gym Phone Number</label><input type="tel" id="gymPhoneInput" placeholder="Gym contact number" /></div>
+              </div>
+              <div class="form-group">
+                <label>Upload Gym Logo</label>
+                <div class="upload-box">
+                  <span style="font-size:13px; color:var(--muted);">Select Gym Logo Image</span>
+                  <label for="gymLogoFile" class="upload-label">Choose File</label>
+                  <input type="file" id="gymLogoFile" accept="image/*" style="display:none;" onchange="previewImageFile(this, 'gymLogoPreview', 'gymLogoRow')" />
+                </div>
+                <div class="preview-row" id="gymLogoRow">
+                  <img id="gymLogoPreview" class="logo-preview" alt="Gym Logo" />
+                  <button type="button" class="btn btn-danger" style="margin:0; padding:6px 12px;" onclick="clearUploadedImage('gymLogoFile', 'gymLogoPreview', 'gymLogoRow')">Cancel</button>
+                </div>
+              </div>
+              <button class="btn" onclick="saveGymDetails()">Save Gym Details</button>
+              <div id="gymStatus" class="status"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="ptab-subdetails" class="portal-tab">
+          <h2>Subscription Details</h2>
+          <p class="subtext">Your active plan and complete invoice history (cancelled invoices remain for 7 days).</p>
+          <div class="card" id="runningPlanCard"></div>
+          <div class="card">
+            <h3 style="margin-top:0;">All Subscriptions &amp; Invoices</h3>
+            <table class="data-table">
+              <thead><tr><th>Sr No</th><th>Invoice ID</th><th>Plan / Item</th><th>Amount</th><th>Date</th><th>Status</th><th>Open Invoice</th></tr></thead>
+              <tbody id="invoiceHistoryBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ptab-subscription" class="portal-tab">
+          <h2>Buy / Renew Subscription</h2>
+          <p class="subtext">Select billing cycle and choose your plan.</p>
+          <div class="toggle-bar">
+            <button class="toggle-btn active" onclick="setPlanCycle('Monthly', this)">Monthly</button>
+            <button class="toggle-btn" onclick="setPlanCycle('Quarterly', this)">Quarterly</button>
+            <button class="toggle-btn" onclick="setPlanCycle('Annually', this)">Annually</button>
+          </div>
+          <div class="plans-grid">
+            <div class="plan-card">
+              <div>
+                <h3>Basic Plan</h3><div class="plan-price" id="price-basic">Rs 299 / month</div>
+                <ul class="plan-features">
+                  <li>Up to 5GB space</li><li>Member registration</li><li>Membership management</li>
+                  <li>Payment tracking</li><li>Attendance management</li><li>Invoice generation</li>
+                </ul>
+              </div>
+              <button class="btn portal-plan-btn" onclick="selectPortalPlan('Basic Plan')">Select Basic</button>
+            </div>
+            <div class="plan-card featured">
+              <div>
+                <h3>Go Plan</h3><div class="plan-price" id="price-go">Rs 399 / month</div>
+                <div class="plan-subtitle">Everything in Basic, plus:</div>
+                <ul class="plan-features">
+                  <li>10GB storage</li><li>Staff management</li><li>Advanced analytics</li>
+                  <li>Expense management</li><li>Automated payment reminders</li><li>Data export (Excel/PDF)</li>
+                </ul>
+              </div>
+              <button class="btn portal-plan-btn" onclick="selectPortalPlan('Go Plan')">Select Go</button>
+            </div>
+            <div class="plan-card">
+              <div>
+                <h3>Pro Plan</h3><div class="plan-price" id="price-pro">Rs 699 / month</div>
+                <div class="plan-subtitle">Everything in Go Plan, plus:</div>
+                <ul class="plan-features">
+                  <li>Up to 30GB storage</li><li>Access by mobile</li><li>Priority support</li>
+                  <li>Backup and restore</li><li>Role-based permissions</li><li>Automated WhatsApp alerts</li>
+                </ul>
+              </div>
+              <button class="btn portal-plan-btn" onclick="selectPortalPlan('Pro Plan')">Select Pro</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="ptab-customise" class="portal-tab">
+          <h2>Customise</h2>
+          <p class="subtext">Personalize customer invoices, payment reminders, and online fee collection.</p>
+
+          <div id="customiseLocked" class="locked-box" style="display:none;">
+            <h3 style="color:var(--blue-dark); margin-top:0;">Feature Locked</h3>
+            <p style="color:var(--muted);">You need to upgrade to the <strong>Go Plan</strong> or <strong>Pro Plan</strong> to customise customer invoices and payment tools.</p>
+            <button class="btn" onclick="switchPortalTab('ptab-subscription', document.getElementById('nav-subscription'))">Upgrade Plan</button>
+          </div>
+
+          <div id="customiseUnlocked" style="display:none;">
+            <div class="card">
+              <h3 style="margin-top:0;">Customer Invoice Customisation (Go &amp; Pro)</h3>
+              <div class="form-grid" style="margin-bottom: 14px;">
+                <div class="form-group"><label>Invoice Gym Name</label><input type="text" id="custInvGymName" placeholder="Your Gym Name" /></div>
+                <div class="form-group"><label>Gym Address</label><input type="text" id="custInvGymAddress" placeholder="Enter Gym Address" /></div>
+              </div>
+              <div class="form-grid" style="margin-bottom: 14px;">
+                <div class="form-group"><label>Gym Email (from Profile)</label><input type="email" id="custInvGymEmail" readonly /></div>
+                <div class="form-group"><label>Gym Phone (from Profile)</label><input type="tel" id="custInvGymPhone" readonly /></div>
+              </div>
+              <div class="form-grid" style="margin-bottom: 14px;">
+                <div class="form-group">
+                  <label>Upload Invoice Logo</label>
+                  <div class="upload-box">
+                    <span style="font-size:12.5px; color:var(--muted);">Logo Image</span>
+                    <label for="custInvLogoFile" class="upload-label">Choose File</label>
+                    <input type="file" id="custInvLogoFile" accept="image/*" style="display:none;" onchange="previewImageFile(this, 'custInvLogoPreview', 'custLogoRow')" />
+                  </div>
+                  <div class="preview-row" id="custLogoRow">
+                    <img id="custInvLogoPreview" class="logo-preview" alt="Invoice Logo" />
+                    <button type="button" class="btn btn-danger" style="margin:0; padding:6px 12px;" onclick="clearUploadedImage('custInvLogoFile', 'custInvLogoPreview', 'custLogoRow')">Cancel</button>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label>Upload Authorised Signature</label>
+                  <div class="upload-box">
+                    <span style="font-size:12.5px; color:var(--muted);">Signature Image</span>
+                    <label for="custInvSignFile" class="upload-label">Choose File</label>
+                    <input type="file" id="custInvSignFile" accept="image/*" style="display:none;" onchange="previewImageFile(this, 'custInvSignPreview', 'custSignRow')" />
+                  </div>
+                  <div class="preview-row" id="custSignRow">
+                    <img id="custInvSignPreview" class="logo-preview" alt="Signature" />
+                    <button type="button" class="btn btn-danger" style="margin:0; padding:6px 12px;" onclick="clearUploadedImage('custInvSignFile', 'custInvSignPreview', 'custSignRow')">Cancel</button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="proCustomiseSection" style="display:none; border-top:1px solid var(--border); padding-top:18px; margin-top:18px;">
+                <h3 style="margin-top:0;">Payment Reminder &amp; Online Collection (Pro Only)</h3>
+                <div class="form-group">
+                  <label>Customer Payment Reminder Message</label>
+                  <textarea id="custReminderMsg" rows="3" placeholder="Hi {{customer_name}}, your gym fee of Rs {{amount}} is due on {{due_date}}. - {{gym_name}}"></textarea>
+                </div>
+                <div class="sec-row">
+                  <div>
+                    <div class="sec-title">Send Alert Message to Customers for Payment Reminder</div>
+                    <div class="sec-desc">Automatically send payment reminders before due date.</div>
+                  </div>
+                  <input type="checkbox" class="sec-toggle" id="custAlertToggle" />
+                </div>
+                <div class="sec-row">
+                  <div>
+                    <div class="sec-title">Collect Money Online by Website</div>
+                    <div class="sec-desc">Allow gym members to pay monthly fees online via your website link.</div>
+                  </div>
+                  <input type="checkbox" class="sec-toggle" id="custOnlineCollectToggle" />
+                </div>
+                <div class="form-group" style="margin-top:12px;">
+                  <label>Online Payment UPI / Website Link</label>
+                  <input type="text" id="custPayLink" placeholder="e.g. https://aryanta.in/pay/yourgym or yourname@upi" />
+                </div>
+              </div>
+
+              <button class="btn" onclick="saveCustomiseSettings()">Save Customisation</button>
+              <div id="customiseStatus" class="status"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="ptab-security" class="portal-tab">
+          <h2>Security &amp; Preferences</h2>
+          <p class="subtext">Control 2-step verification (Pro only), login alerts, and password.</p>
+          <div class="card">
+            <div class="sec-row">
+              <div><div class="sec-title">Enable 2-Step Verification <span id="twoFaBadge" style="font-size:12px; color:var(--blue);"></span></div><div class="sec-desc">Require a 6-digit OTP each time you login (Pro Plan only).</div></div>
+              <input type="checkbox" class="sec-toggle" id="sec2FA" onchange="saveSecuritySettings()" />
+            </div>
+            <div class="sec-row">
+              <div><div class="sec-title">Allow Login by Mobile App <span style="font-size:12px; color:var(--warn); font-weight:700;">(Coming Soon)</span></div><div class="sec-desc">Future — Coming Soon! Access your gym dashboard from mobile devices.</div></div>
+              <input type="checkbox" class="sec-toggle" id="secMobile" disabled />
+            </div>
+            <div class="sec-row">
+              <div><div class="sec-title">Send Subscription Messages to Email</div><div class="sec-desc">Receive registration, renewal, and invoice confirmations via email.</div></div>
+              <input type="checkbox" class="sec-toggle" id="secSubEmail" onchange="saveSecuritySettings()" />
+            </div>
+            <div class="sec-row">
+              <div><div class="sec-title">Login Alert Notifications</div><div class="sec-desc">Get notified when a new laptop/PC logs into your account.</div></div>
+              <input type="checkbox" class="sec-toggle" id="secLoginAlert" onchange="saveSecuritySettings()" />
+            </div>
+            <div class="sec-row">
+              <div><div class="sec-title">Auto-Lock Inactive Session</div><div class="sec-desc">Automatically lock account portal after 30 minutes of inactivity.</div></div>
+              <input type="checkbox" class="sec-toggle" id="secAutoLock" onchange="saveSecuritySettings()" />
+            </div>
+            <div class="sec-row">
+              <div><div class="sec-title">Block Unknown Device Login</div><div class="sec-desc">Require verification when signing in from an unrecognized browser.</div></div>
+              <input type="checkbox" class="sec-toggle" id="secBlockDevice" onchange="saveSecuritySettings()" />
+            </div>
+            <div id="secStatus" class="status"></div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <h3 style="margin:0;">Password Management</h3>
+                <span style="font-size:13px; color:var(--muted);">Update your account login password</span>
+              </div>
+              <button class="btn" style="margin:0;" onclick="toggleChangePassBox()">Change Password</button>
+            </div>
+
+            <div id="changePassBox" style="display:none; margin-top:18px; border-top:1px solid var(--border); padding-top:16px;">
+              <div id="currPassSection">
+                <div class="form-group"><label>Current Password</label><input type="password" id="secCurrPass" placeholder="Enter current password" /></div>
+                <div class="form-grid" style="margin-bottom: 14px;">
+                  <div class="form-group"><label>New Password</label><input type="password" id="secNewPass" placeholder="Minimum 6 characters" /></div>
+                  <div class="form-group"><label>Confirm New Password</label><input type="password" id="secConfirmPass" placeholder="Confirm new password" /></div>
+                </div>
+                <button class="btn" onclick="changeSecurityPassword()">Update Password</button>
+                <button class="btn btn-outline" onclick="startSecurityForgotOtp()">Forgot Password?</button>
+              </div>
+
+              <div id="secOtpBox" style="display:none; max-width:520px;">
+                <div class="form-group"><label>Enter 6-Digit OTP (sent to your email)</label><input type="text" id="secOtpInput" maxlength="6" placeholder="000000" /></div>
+                <div class="form-grid" style="margin-bottom: 14px;">
+                  <div class="form-group"><label>New Password</label><input type="password" id="secOtpNewPass" placeholder="Minimum 6 characters" /></div>
+                  <div class="form-group"><label>Confirm New Password</label><input type="password" id="secOtpConfirmPass" placeholder="Confirm new password" /></div>
+                </div>
+                <button class="btn" onclick="verifySecurityForgotOtp()">Verify OTP &amp; Update Password</button>
+                <button class="btn btn-sms" id="secSmsBtn" onclick="getOtpBySms('secPassStatus')" disabled>Get OTP by SMS (60s)</button>
+                <button class="btn btn-outline" onclick="cancelSecurityOtp()">Back</button>
+              </div>
+              <div id="secPassStatus" class="status"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="ptab-storage" class="portal-tab">
+          <h2>Storage</h2>
+          <p class="subtext">Your automatic background storage usage in MB &amp; GB.</p>
+          <div class="storage-box">
+            <div class="storage-total" id="totalStorageUsed">0.00 MB Used</div>
+            <div id="storagePlanQuota" style="font-size:14px; color:var(--muted);"></div>
+            <div class="progress-track"><div class="progress-fill" id="storageProgressFill"></div></div>
+            <div id="storageWarningArea" style="margin-top: 12px;"></div>
+          </div>
+
+          <div id="storageUpgradeSection" style="display:none;">
+            <h3>Upgrade Storage</h3>
+            <div class="toggle-bar">
+              <button class="toggle-btn active" onclick="setStorageCycle('Monthly', this)">Monthly</button>
+              <button class="toggle-btn" onclick="setStorageCycle('Quarterly', this)">Quarterly</button>
+              <button class="toggle-btn" onclick="setStorageCycle('Yearly', this)">Yearly</button>
+            </div>
+            <div class="plans-grid">
+              <div class="plan-card">
+                <div><h3>50 GB Storage</h3><div class="plan-price" id="st-price-50">Rs 99 / month</div><p style="font-size:13px; color:var(--muted);">Extra 50 GB space.</p></div>
+                <button class="btn" onclick="buyStorageAddon('50 GB')">Buy 50 GB</button>
+              </div>
+              <div class="plan-card featured">
+                <div><h3>100 GB Storage</h3><div class="plan-price" id="st-price-100">Rs 149 / month</div><p style="font-size:13px; color:var(--muted);">Extra 100 GB space.</p></div>
+                <button class="btn" onclick="buyStorageAddon('100 GB')">Buy 100 GB</button>
+              </div>
+              <div class="plan-card">
+                <div><h3>Infinity Storage</h3><div class="plan-price" id="st-price-inf">Rs 199 / month</div><p style="font-size:13px; color:var(--muted);">Unlimited storage &amp; backups.</p></div>
+                <button class="btn" onclick="buyStorageAddon('Infinity')">Buy Infinity</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="ptab-support" class="portal-tab">
+          <h2>Support Center</h2>
+          <p class="subtext" id="supportLimitText">Create and track support tickets.</p>
+
+          <div class="toggle-bar">
+            <button class="toggle-btn active" onclick="switchSupportView('sup-new', this)">New Ticket</button>
+            <button class="toggle-btn" onclick="switchSupportView('sup-active', this)">Active Tickets</button>
+            <button class="toggle-btn" onclick="switchSupportView('sup-closed', this)">Closed Tickets</button>
+          </div>
+
+          <div id="sup-new" class="card">
+            <div class="form-group"><label>Subject</label><input type="text" id="tktSubject" placeholder="Briefly describe your issue" /></div>
+            <div class="form-group"><label>Details</label><textarea id="tktDetails" rows="4" placeholder="Write full details of your issue..."></textarea></div>
+            <div class="form-group" id="proSupportModeGroup" style="display:none;">
+              <label>Pro Priority Support Mode</label>
+              <select id="tktContactMode">
+                <option value="Message">Support by Message</option>
+                <option value="Call">Get Support by Call</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Attach Picture or PDF (Optional)</label>
+              <div class="upload-box">
+                <span style="font-size:13px; color:var(--muted);">Select an Image or PDF file</span>
+                <label for="tktFile" class="upload-label">Choose File</label>
+                <input type="file" id="tktFile" accept="image/*,.pdf" style="display:none;" onchange="handleTicketFileSelect(this)" />
+              </div>
+              <div class="upload-preview" id="tktUploadPreview">
+                <div id="tktFilePreviewContent" style="display:flex; align-items:center; gap:10px; font-size:13px;"></div>
+                <button type="button" class="btn btn-danger" style="margin:0; padding:5px 12px;" onclick="removeTicketFile()">Remove</button>
+              </div>
+            </div>
+
+            <button class="btn" id="submitTicketBtn" onclick="submitSupportTicket()">Submit Ticket</button>
+            <div id="supportStatus" class="status"></div>
+          </div>
+
+          <div id="sup-active" style="display:none;"><div class="ticket-grid" id="activeTicketsList"></div></div>
+          <div id="sup-closed" style="display:none;"><div class="ticket-grid" id="closedTicketsList"></div></div>
+        </section>
+
+        <section id="portal-billing-overlay" class="portal-tab"><div id="portalBillingMount"></div></section>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="ticketModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--blue-dark);" id="modalTicketTitle">Ticket Details</h3>
+        <button class="close-x" onclick="closeTicketModal()">✕</button>
+      </div>
+      <div id="modalTicketBody" style="font-size:14px; line-height:1.6;"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="replyAlertModal">
+    <div class="modal-card" style="width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--blue-dark);">Support Notification</h3>
+        <button class="close-x" onclick="document.getElementById('replyAlertModal').classList.remove('open')">✕</button>
+      </div>
+      <p style="margin:0 0 16px; font-size:14.5px;">You got a new reply from Support! Visit the Support section to view it.</p>
+      <button class="btn" onclick="goToSupportFromAlert()">Visit Support</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="cancelledModal">
+    <div class="modal-card" style="width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--error);">Subscription Payment Cancelled</h3>
+        <button class="close-x" onclick="closeCancelledModal()">✕</button>
+      </div>
+      <p style="margin:0 0 16px; font-size:14.5px; line-height:1.6;">
+        Your subscription payment has been cancelled. If any amount has been deducted by your bank, it will be refunded within <strong>7 days</strong>.
+      </p>
+      <p style="margin:0 0 16px; font-size:13px; color:var(--muted);">
+        This cancelled invoice is saved in Subscription Details for 7 days and will be deleted automatically.
+      </p>
+      <button class="btn" onclick="window.print()">Download Cancelled Invoice</button>
+      <button class="btn btn-outline" onclick="closeCancelledModal()">Close</button>
+    </div>
+  </div>
+
+  <div id="sharedInvoiceTemplate" style="display:none;">
+    <div class="invoice-box" id="printableInvoice">
+      <div class="invoice-header">
+        <div class="company-brand">
+          <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="invoice-logo" />
+          <div class="company-details">
+            <h3>Aryanta</h3>
+            <p>New Town, Kolkata</p>
+            <p>Email: support@aryanat.in | Phone: 8603467878</p>
+          </div>
+        </div>
+        <div class="invoice-meta">
+          <div><strong>Invoice No:</strong> #<span id="invNumber"></span></div>
+          <div><strong>Date:</strong> <span id="invDate"></span></div>
+          <div><strong>Time:</strong> <span id="invTime"></span></div>
+          <div id="invStatusLine"></div>
+        </div>
+      </div>
+      <div class="customer-bar">
+        <span><strong>Name:</strong> <span id="invCustName"></span></span>
+        <span><strong>Phone:</strong> <span id="invCustPhone"></span></span>
+        <span><strong>Email:</strong> <span id="invCustEmail"></span></span>
+      </div>
+      <div id="invRazorpayMeta" style="display:none; background:#f8fafc; border:1px solid var(--border); padding:8px 12px; border-radius:6px; font-size:12.5px; margin-bottom:14px;">
+        <strong>Transaction ID:</strong> <span id="invTxnId"></span> &nbsp;|&nbsp;
+        <strong>Request ID:</strong> <span id="invReqId"></span>
+      </div>
+      <table class="data-table" style="margin-bottom: 16px;">
+        <thead><tr><th style="width:70px;">Sr No</th><th>Description</th><th class="amt" style="width:130px;">Amount</th></tr></thead>
+        <tbody id="billTableBody"></tbody>
+      </table>
+      <div class="no-print">
+        <button class="btn" id="razorpayBtn" onclick="payWithRazorpay()">Pay Rs <span id="payBtnAmount">149</span></button>
+        <button class="btn btn-danger" id="cancelTxnBtn" onclick="abortBeforeRazorpay()">Cancel Transaction</button>
+        <button class="btn btn-outline" id="printInvBtn" onclick="window.print()" style="display:none;">Print / Download</button>
+        <button class="btn btn-danger" id="closeInvoiceBtn" onclick="closeInvoiceView()" style="display:none;">Close Invoice</button>
+        <div id="billingStatus" class="status"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_URL = "https://rough-field-c679.official-aryanta.workers.dev/";
+    const CONFIRM_TEMPLATE_ID = "template_qiyhfbm";
+
+    const PLAN_PRICES = {
+      Monthly: { "Basic Plan": 299, "Go Plan": 399, "Pro Plan": 699 },
+      Quarterly: { "Basic Plan": 1499, "Go Plan": 1999, "Pro Plan": 2799 },
+      Annually: { "Basic Plan": 2999, "Go Plan": 3999, "Pro Plan": 6599 }
+    };
+
+    const STORAGE_PRICES = {
+      Monthly: { "50 GB": 99, "100 GB": 149, "Infinity": 199 },
+      Quarterly: { "50 GB": 249, "100 GB": 649, "Infinity": 899 },
+      Yearly: { "50 GB": 999, "100 GB": 1599, "Infinity": 1999 }
+    };
+
+    const regData = { name: "", gymName: "", email: "", phone: "", city: "", pincode: "" };
+    let encryptedOtpHash = "", otpSalt = "", otpMode = "signup";
+    let activeEmail = "", activePhone = "", otpAttemptCount = 0;
+    let cooldownInterval = null, smsTimerInterval = null, autoLockTimer = null;
+    let pending2FAUser = null, currentPlanCycle = "Monthly", currentStorageCycle = "Monthly";
+    let portalMode = false, userInvoices = [], userTickets = [];
+    let selectedTicketFile = { name: "", data: "", type: "" };
+    const COOLDOWN_SECONDS = [30, 60, 180];
+
+    let currentBill = { invoiceNo: "", requestId: "", date: "", time: "", planName: "", planPrice: 0, cycle: "Monthly", freeMonths: 0, registrationFee: 149, totalPayable: 149, isRenewal: false, isStorage: false };
+
+    function setLoading(show, text = "Loading...") {
+      document.getElementById("loaderText").textContent = text;
+      document.getElementById("globalLoader").classList.toggle("show", show);
+    }
+
+    function setupAutoLock(enabled) {
+      clearTimeout(autoLockTimer);
+      if (!enabled) return;
+      const resetTimer = () => {
+        clearTimeout(autoLockTimer);
+        autoLockTimer = setTimeout(() => {
+          alert("Session locked due to 30 minutes of inactivity.");
+          logoutPortal();
+        }, 30 * 60 * 1000);
+      };
+      ["mousemove", "keydown", "click"].forEach(ev => document.addEventListener(ev, resetTimer, { passive: true }));
+      resetTimer();
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      const params = new URLSearchParams(window.location.search);
+      const mode = params.get("mode");
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth") || "null");
+
+      if ((mode === "edit" || mode === "renew" || mode === "account") && savedAuth?.verified && savedAuth?.user) {
+        portalMode = true;
+        setLoading(true);
+        document.getElementById("authWrapper").style.display = "none";
+        document.getElementById("portalWrapper").style.display = "flex";
+        Object.assign(regData, savedAuth.user);
+        activeEmail = savedAuth.user.email;
+        activePhone = savedAuth.user.phone;
+
+        await Promise.all([
+          (async () => {
+            await loadUserInvoices();
+            loadPortalDetails(savedAuth.user);
+            loadSecurityUI(savedAuth.user);
+            loadCustomiseUI(savedAuth.user);
+            calculateStorageUI(savedAuth.user);
+            await loadTickets();
+          })(),
+          new Promise(r => setTimeout(r, 2000))
+        ]);
+
+        setLoading(false);
+        setupAutoLock(!!savedAuth.user.security?.autoLock);
+        if (mode === "renew") switchPortalTab("ptab-subscription", document.getElementById("nav-subscription"));
+
+        const hasReply = userTickets.some(t => t.status === "active" && t.companyReply);
+        if (hasReply) document.getElementById("replyAlertModal").classList.add("open");
+      }
+    });
+
+    function goToSupportFromAlert() {
+      document.getElementById("replyAlertModal").classList.remove("open");
+      switchPortalTab("ptab-support", document.getElementById("nav-support"));
+      switchSupportView("sup-active", document.querySelectorAll("#ptab-support .toggle-btn")[1]);
+    }
+
+    function logoutPortal() {
+      localStorage.removeItem("aryanta_auth");
+      window.location.href = "index.html";
+    }
+
+    function switchPortalTab(tabId, btnEl) {
+      document.querySelectorAll(".portal-tab").forEach(t => t.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      if (btnEl) {
+        document.querySelectorAll(".side-link").forEach(b => b.classList.remove("active"));
+        btnEl.classList.add("active");
+      }
+    }
+
+    function showStep(stepId) {
+      document.querySelectorAll(".step").forEach(el => el.classList.remove("active"));
+      document.getElementById(stepId).classList.add("active");
+    }
+
+    function setStatus(id, msg, type) {
+      const el = document.getElementById(id);
+      if (el) { el.textContent = msg; el.className = "status " + (type || ""); }
+    }
+
+    function getErrorMessage(err) {
+      return err?.message || err?.text || (typeof err === "string" ? err : JSON.stringify(err));
+    }
+
+    async function sha256(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function previewImageFile(input, previewId, rowId) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(previewId).src = reader.result;
+        document.getElementById(rowId).style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUploadedImage(fileId, previewId, rowId) {
+      document.getElementById(fileId).value = "";
+      document.getElementById(previewId).src = "";
+      document.getElementById(rowId).style.display = "none";
+    }
+
+    function startSmsTimer(btnId = "smsOtpBtn") {
+      clearInterval(smsTimerInterval);
+      const smsBtn = document.getElementById(btnId);
+      let rem = 60;
+      smsBtn.disabled = true;
+      smsBtn.textContent = `Get OTP by SMS (${rem}s)`;
+      smsTimerInterval = setInterval(() => {
+        rem--;
+        if (rem <= 0) { clearInterval(smsTimerInterval); smsBtn.disabled = false; smsBtn.textContent = "Get OTP by SMS"; }
+        else { smsBtn.textContent = `Get OTP by SMS (${rem}s)`; }
+      }, 1000);
+    }
+
+    async function getOtpBySms(statusId = "otpStatus") {
+      const targetPhone = activePhone || regData.phone || document.getElementById("pEditPhone")?.value.trim();
+      const btnId = statusId === "pEditStatus" ? "editSmsBtn" : statusId === "secPassStatus" ? "secSmsBtn" : "smsOtpBtn";
+      const smsBtn = document.getElementById(btnId);
+      smsBtn.disabled = true;
+      setStatus(statusId, "Sending 6-digit OTP via SMS...", "");
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "send_sms_otp", phone: targetPhone })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || "SMS OTP failed.");
+        encryptedOtpHash = data.otpHash; otpSalt = data.salt;
+        setStatus(statusId, `6-digit OTP sent via SMS to ${targetPhone}.`, "success");
+        startSmsTimer(btnId);
+      } catch (err) {
+        smsBtn.disabled = false;
+        setStatus(statusId, "SMS Error: " + getErrorMessage(err), "error");
+      }
+    }
+
+    function startResendTimer(seconds) {
+      clearInterval(cooldownInterval);
+      const btn = document.getElementById("resendOtpBtn");
+      let rem = seconds;
+      btn.disabled = true;
+      btn.textContent = `Resend OTP (${rem}s)`;
+      cooldownInterval = setInterval(() => {
+        rem--;
+        if (rem <= 0) { clearInterval(cooldownInterval); btn.disabled = false; btn.textContent = "Resend OTP"; }
+        else { btn.textContent = `Resend OTP (${rem}s)`; }
+      }, 1000);
+    }
+
+    async function checkAndStartSignup() {
+      const name = document.getElementById("regName").value.trim();
+      const gymName = document.getElementById("regGymName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+      const city = document.getElementById("regCity").value.trim();
+      const pincode = document.getElementById("regPincode").value.trim();
+      document.getElementById("signupActionPrompt").innerHTML = "";
+      if (!name || !gymName || !email || !phone || !city || !pincode) { setStatus("signupDetailsStatus", "All fields including Gym Name are required.", "error"); return; }
+
+      Object.assign(regData, { name, gymName, email, phone, city, pincode });
+      activeEmail = email; activePhone = phone; otpMode = "signup";
+      const btn = document.getElementById("signupNextBtn"); btn.disabled = true;
+      setStatus("signupDetailsStatus", "Checking account status...", "");
+
+      try {
+        const data = await (await fetch(WORKER_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "check_signup", email, phone })
+        })).json();
+
+        if (data.status === "locked") { setStatus("signupDetailsStatus", "You crossed the OTP limit. Try again after 24 hours.", "error"); return; }
+        if (data.status === "active") {
+          setStatus("signupDetailsStatus", "This email or phone has already been saved. Use another or go to Login.", "warn");
+          document.getElementById("signupActionPrompt").innerHTML = `<button class="btn" onclick="showStep('step-login')">Go to Login</button>`;
+          return;
+        }
+        if (data.status === "pending_password" || data.status === "pending_plan") {
+          Object.assign(regData, data.user); activeEmail = data.user.email; activePhone = data.user.phone;
+          setStatus("signupDetailsStatus", "Pending signup found. Please complete your signup.", "warn");
+          const nextStep = data.status === "pending_password" ? "step-signup-password" : "step-plans";
+          document.getElementById("signupActionPrompt").innerHTML = `<button class="btn" onclick="showStep('${nextStep}')">Complete Your Signup</button>`;
+          return;
+        }
+        otpAttemptCount = data.attempts || 0;
+        await dispatchOtp("signupDetailsStatus");
+      } catch (err) { setStatus("signupDetailsStatus", "Error: " + getErrorMessage(err), "error"); }
+      finally { btn.disabled = false; }
+    }
+
+    async function startForgotOtp() {
+      const identifier = document.getElementById("forgotIdentifier").value.trim();
+      if (!identifier) { setStatus("forgotEmailStatus", "Enter your registered phone or email.", "error"); return; }
+      const btn = document.getElementById("forgotNextBtn"); btn.disabled = true;
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "find_account", identifier })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || "Account not found.");
+        Object.assign(regData, data.user); activeEmail = data.user.email; activePhone = data.user.phone;
+        otpMode = "forgot"; otpAttemptCount = 0;
+        await dispatchOtp("forgotEmailStatus");
+      } catch (err) { setStatus("forgotEmailStatus", "Error: " + getErrorMessage(err), "error"); }
+      finally { btn.disabled = false; }
+    }
+
+    async function resendOtp() { await dispatchOtp("otpStatus"); }
+
+    async function dispatchOtp(statusElementId, stayOnPortal = false, targetEmailOverride = "") {
+      const recipientEmail = targetEmailOverride || activeEmail;
+      otpAttemptCount += 1;
+      if (otpAttemptCount > 3 && !stayOnPortal) {
+        await fetch(WORKER_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "record_otp_attempt", email: recipientEmail, phone: activePhone, attempts: otpAttemptCount })
+        });
+        clearInterval(cooldownInterval); document.getElementById("resendOtpBtn").disabled = true;
+        setStatus(statusElementId, "You crossed the limit. Try again after 24 hours.", "error");
+        return false;
+      }
+
+      try {
+        const cfg = await (await fetch(WORKER_URL, { method: "GET" })).json();
+        const rawOtp = Math.floor(100000 + Math.random() * 900000).toString();
+        otpSalt = crypto.randomUUID();
+        encryptedOtpHash = await sha256(rawOtp + ":" + otpSalt);
+
+        await emailjs.send(cfg.serviceId, cfg.templateId, {
+          to_name: regData.name || "Aryanta User", name: regData.name || "Aryanta User",
+          to_email: recipientEmail, user_email: recipientEmail, email: recipientEmail, reply_to: recipientEmail,
+          otp: rawOtp, passcode: rawOtp, code: rawOtp
+        }, { publicKey: cfg.publicKey });
+
+        if (!stayOnPortal) {
+          await fetch(WORKER_URL, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "record_otp_attempt", email: recipientEmail, phone: activePhone, attempts: otpAttemptCount })
+          });
+          document.getElementById("otpEmailDisplay").textContent = recipientEmail;
+          document.getElementById("otpInput").value = "";
+          setStatus(statusElementId, "", "");
+          setStatus("otpStatus", `6-digit OTP sent (Attempt ${otpAttemptCount}/3).`, "success");
+          showStep("step-otp");
+          startResendTimer(COOLDOWN_SECONDS[otpAttemptCount - 1] || 180);
+          startSmsTimer("smsOtpBtn");
+        }
+        return true;
+      } catch (err) { otpAttemptCount -= 1; setStatus(statusElementId, "OTP Error: " + getErrorMessage(err), "error"); return false; }
+    }
+
+    async function verifyOtp() {
+      const entered = document.getElementById("otpInput").value.trim();
+      const enteredHash = await sha256(entered + ":" + otpSalt);
+      if (entered.length !== 6 || enteredHash !== encryptedOtpHash) { setStatus("otpStatus", "Incorrect 6-digit OTP.", "error"); return; }
+
+      clearInterval(cooldownInterval); clearInterval(smsTimerInterval);
+      const btn = document.getElementById("verifyOtpBtn"); btn.disabled = true;
+      setStatus("otpStatus", "Verifying data...", "success");
+
+      try {
+        if (otpMode === "signup") {
+          const [saveRes] = await Promise.all([
+            fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_verified_profile", ...regData }) }),
+            new Promise(r => setTimeout(r, 1500))
+          ]);
+          const data = await saveRes.json();
+          if (!saveRes.ok || !data.success) throw new Error(data.error);
+          if (regData.gymName) {
+            await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_gym_details", email: regData.email, gymDetails: { gymName: regData.gymName } }) });
+          }
+          showStep("step-signup-password");
+        } else if (otpMode === "2fa_login") {
+          localStorage.setItem("aryanta_auth", JSON.stringify({ verified: true, status: "verified successful", user: pending2FAUser, loggedInAt: new Date().toISOString() }));
+          window.location.href = "dashboard.html";
+        } else {
+          await new Promise(r => setTimeout(r, 1200));
+          showStep("step-forgot-password");
+        }
+      } catch (err) { setStatus("otpStatus", "Error: " + getErrorMessage(err), "error"); }
+      finally { btn.disabled = false; }
+    }
+
+    async function savePasswordToFirebase() {
+      const pass = document.getElementById("regPassword").value;
+      const confirm = document.getElementById("regConfirmPassword").value;
+      if (pass.length < 6 || pass !== confirm) { setStatus("signupPassStatus", "Passwords must match (min 6 chars).", "error"); return; }
+      const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_password", email: regData.email, password: pass }) });
+      if ((await res.json()).success) showStep("step-plans");
+    }
+
+    async function handleLogin() {
+      const identifier = document.getElementById("loginIdentifier").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      if (!identifier || !password) { setStatus("loginStatus", "Enter phone/email and password.", "error"); return; }
+      const btn = document.getElementById("loginBtn"); btn.disabled = true;
+      try {
+        const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "login", identifier, password }) });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || "Invalid credentials.");
+        const isPro = (data.user.plan || "").toLowerCase().includes("pro");
+        if (isPro && data.user.security?.twoFactor) {
+          pending2FAUser = data.user; Object.assign(regData, data.user); activeEmail = data.user.email; activePhone = data.user.phone;
+          otpMode = "2fa_login"; otpAttemptCount = 0;
+          await dispatchOtp("loginStatus");
+          return;
+        }
+        localStorage.setItem("aryanta_auth", JSON.stringify({ verified: true, status: "verified successful", user: data.user, loggedInAt: new Date().toISOString() }));
+        window.location.href = "dashboard.html";
+      } catch (err) { setStatus("loginStatus", "Error: " + getErrorMessage(err), "error"); btn.disabled = false; }
+    }
+
+    async function submitPasswordReset() {
+      const newPass = document.getElementById("newPassword").value;
+      const confirmPass = document.getElementById("confirmNewPassword").value;
+      if (newPass.length < 6 || newPass !== confirmPass) { setStatus("forgotPassStatus", "Passwords must match (min 6 chars).", "error"); return; }
+      const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "reset_password", email: activeEmail, password: newPass }) });
+      if ((await res.json()).success) { setStatus("loginStatus", "Password updated! Login below.", "success"); showStep("step-login"); }
+    }
+
+    function loadPortalDetails(user) {
+      const joinDateObj = user.createdAt ? new Date(user.createdAt) : (userInvoices[userInvoices.length - 1]?.paidAt ? new Date(userInvoices[userInvoices.length - 1].paidAt) : new Date());
+      const subDateObj = user.activatedAt ? new Date(user.activatedAt) : (userInvoices[0]?.paidAt ? new Date(userInvoices[0].paidAt) : joinDateObj);
+      const calcExpiryObj = new Date(subDateObj.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+      document.getElementById("accountDatesGrid").innerHTML = `
+        <div class="meta-box">Date of Joining<strong>${joinDateObj.toLocaleDateString("en-IN")}</strong></div>
+        <div class="meta-box">Current Plan<strong>${user.plan || "Basic Plan"}</strong></div>
+        <div class="meta-box">Last Sub Date<strong>${subDateObj.toLocaleDateString("en-IN")}</strong></div>
+        <div class="meta-box">Expiry Date<strong>${user.expiryDate || calcExpiryObj.toLocaleDateString("en-IN")}</strong></div>
+      `;
+
+      document.getElementById("queuedPlanNotice").textContent = user.queuedPlan
+        ? `Upcoming Switch: ${user.queuedPlan.plan} starts after ${user.expiryDate}`
+        : "";
+
+      document.getElementById("pEditName").value = user.name || "";
+      document.getElementById("pEditEmail").value = user.email || "";
+      document.getElementById("pEditPhone").value = user.phone || "";
+      document.getElementById("pEditCity").value = user.city || "";
+      document.getElementById("pEditPincode").value = user.pincode || "";
+
+      const gym = user.gymDetails || {};
+      document.getElementById("gymNameInput").value = gym.gymName || user.gymName || "";
+      document.getElementById("gymEmailInput").value = gym.gymEmail || "";
+      document.getElementById("gymPhoneInput").value = gym.gymPhone || "";
+      if (gym.gymLogo) {
+        document.getElementById("gymLogoPreview").src = gym.gymLogo;
+        document.getElementById("gymLogoRow").style.display = "flex";
+      }
+    }
+
+    function toggleGymDetails() {
+      const body = document.getElementById("gymDetailsBody");
+      const btn = document.getElementById("gymToggleBtn");
+      const isOpen = body.classList.toggle("open");
+      btn.textContent = isOpen ? "Close" : "Open";
+    }
+
+    async function saveGymDetails() {
+      const gymLogo = document.getElementById("gymLogoPreview").src || "";
+      const gymDetails = {
+        gymName: document.getElementById("gymNameInput").value.trim(),
+        gymEmail: document.getElementById("gymEmailInput").value.trim(),
+        gymPhone: document.getElementById("gymPhoneInput").value.trim(),
+        gymLogo: gymLogo.startsWith("data:") ? gymLogo : ""
+      };
+      setStatus("gymStatus", "Saving gym details...", "");
+      try {
+        const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_gym_details", email: activeEmail, gymDetails }) });
+        if (!(await res.json()).success) throw new Error("Save failed.");
+        const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+        savedAuth.user.gymDetails = gymDetails;
+        localStorage.setItem("aryanta_auth", JSON.stringify(savedAuth));
+        loadCustomiseUI(savedAuth.user);
+        setStatus("gymStatus", "Gym details saved!", "success");
+      } catch (err) { setStatus("gymStatus", "Error: " + getErrorMessage(err), "error"); }
+    }
+
+    function unlockProfileEdit() {
+      ["pEditName", "pEditEmail", "pEditPhone", "pEditCity", "pEditPincode"].forEach(id => document.getElementById(id).removeAttribute("readonly"));
+      document.getElementById("enableEditBtn").style.display = "none";
+      document.getElementById("sendEditOtpBtn").style.display = "inline-block";
+    }
+
+    async function sendProfileEditOtp() {
+      const newEmail = document.getElementById("pEditEmail").value.trim().toLowerCase();
+      if (!newEmail) { setStatus("pEditStatus", "Email cannot be empty.", "error"); return; }
+      const btn = document.getElementById("sendEditOtpBtn"); btn.disabled = true;
+      otpAttemptCount = 0;
+      if (await dispatchOtp("pEditStatus", true, newEmail)) {
+        document.getElementById("editOtpBox").style.display = "block";
+        setStatus("pEditStatus", `OTP sent to ${newEmail}! Enter it below to save.`, "success");
+        startSmsTimer("editSmsBtn");
+      }
+      btn.disabled = false;
+    }
+
+    async function confirmProfileEditOtp() {
+      const entered = document.getElementById("editOtpInput").value.trim();
+      if (entered.length !== 6 || (await sha256(entered + ":" + otpSalt)) !== encryptedOtpHash) {
+        setStatus("pEditStatus", "Incorrect 6-digit OTP.", "error"); return;
+      }
+      const name = document.getElementById("pEditName").value.trim();
+      const newEmail = document.getElementById("pEditEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("pEditPhone").value.trim();
+      const city = document.getElementById("pEditCity").value.trim();
+      const pincode = document.getElementById("pEditPincode").value.trim();
+
+      const res = await fetch(WORKER_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "update_profile", oldEmail: activeEmail, newEmail, email: newEmail, name, phone, city, pincode })
+      });
+      const data = await res.json();
+      if (data.success) {
+        const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+        savedAuth.user = { ...savedAuth.user, name, email: newEmail, phone, city, pincode };
+        localStorage.setItem("aryanta_auth", JSON.stringify(savedAuth));
+        Object.assign(regData, savedAuth.user); activeEmail = newEmail; activePhone = phone;
+        ["pEditName", "pEditEmail", "pEditPhone", "pEditCity", "pEditPincode"].forEach(id => document.getElementById(id).setAttribute("readonly", true));
+        document.getElementById("editOtpBox").style.display = "none";
+        document.getElementById("sendEditOtpBtn").style.display = "none";
+        document.getElementById("enableEditBtn").style.display = "inline-block";
+        setStatus("pEditStatus", "Details verified & saved!", "success");
+      }
+    }
+
+    async function loadUserInvoices() {
+      const user = JSON.parse(localStorage.getItem("aryanta_auth") || "{}").user || regData;
+      try {
+        const data = await (await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_user_invoices", email: activeEmail }) })).json();
+        userInvoices = data.invoices || [];
+      } catch (_) { userInvoices = []; }
+
+      const subSrc = user.activatedAt ? new Date(user.activatedAt) : new Date();
+      const calcExpiry = new Date(subSrc.getTime() + 30 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN");
+
+      document.getElementById("runningPlanCard").innerHTML = `
+        <h3 style="margin-top:0; color:var(--blue-dark);">Running Plan: ${user.plan || "Basic Plan"}</h3>
+        <div style="font-size:14px; color:var(--muted);">
+          <strong>Cycle:</strong> ${user.cycle || "Monthly"} | <strong>Amount:</strong> Rs ${user.price || 299} | <strong>Expiry:</strong> ${user.expiryDate || calcExpiry}
+          ${user.queuedPlan ? `<br><strong style="color:var(--blue-dark);">Queued Next Plan:</strong> ${user.queuedPlan.plan} (Starts after ${user.expiryDate})` : ""}
+        </div>
+      `;
+
+      document.getElementById("invoiceHistoryBody").innerHTML = userInvoices.length
+        ? userInvoices.map((inv, idx) => `
+            <tr>
+              <td>${idx + 1}</td><td>#${inv.invoiceNo}</td><td>${inv.planName}</td><td>Rs ${inv.totalPayable}</td><td>${inv.date}</td>
+              <td><span class="badge-pill ${inv.status === 'Cancelled' ? 'badge-cancelled' : 'badge-reply'}">${inv.status || 'Paid'}</span></td>
+              <td><button class="btn" style="margin:0; padding:6px 12px;" onclick="viewSavedInvoice(${idx})">Open Invoice</button></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="color:var(--muted);">No invoices found yet.</td></tr>`;
+    }
+
+    function viewSavedInvoice(index) {
+      const inv = userInvoices[index];
+      if (!inv) return;
+      renderInvoiceBox(inv, true);
+      switchPortalTab("portal-billing-overlay");
+    }
+
+    function closeInvoiceView() {
+      switchPortalTab("ptab-subdetails", document.getElementById("nav-subdetails"));
+    }
+
+    function setPlanCycle(cycle, btnEl) {
+      currentPlanCycle = cycle;
+      btnEl.parentElement.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      const label = cycle === "Monthly" ? "month" : cycle === "Quarterly" ? "quarter" : "year";
+      document.getElementById("price-basic").textContent = `Rs ${PLAN_PRICES[cycle]["Basic Plan"]} / ${label}`;
+      document.getElementById("price-go").textContent = `Rs ${PLAN_PRICES[cycle]["Go Plan"]} / ${label}`;
+      document.getElementById("price-pro").textContent = `Rs ${PLAN_PRICES[cycle]["Pro Plan"]} / ${label}`;
+    }
+
+    function selectPortalPlan(planName) {
+      openBilling(planName, PLAN_PRICES[currentPlanCycle][planName], 0, currentPlanCycle, true);
+    }
+
+    function loadCustomiseUI(user) {
+      const plan = (user.plan || "").toLowerCase();
+      const isGo = plan.includes("go");
+      const isPro = plan.includes("pro");
+      const canCustomise = isGo || isPro;
+
+      document.getElementById("customiseLocked").style.display = canCustomise ? "none" : "block";
+      document.getElementById("customiseUnlocked").style.display = canCustomise ? "block" : "none";
+      if (!canCustomise) return;
+
+      document.getElementById("proCustomiseSection").style.display = isPro ? "block" : "none";
+      const c = user.customise || {};
+      const gym = user.gymDetails || {};
+      document.getElementById("custInvGymName").value = c.gymName || gym.gymName || user.gymName || "";
+      document.getElementById("custInvGymAddress").value = c.gymAddress || "";
+      document.getElementById("custInvGymEmail").value = gym.gymEmail || user.email || "";
+      document.getElementById("custInvGymPhone").value = gym.gymPhone || user.phone || "";
+      document.getElementById("custReminderMsg").value = c.reminderMsg || "Hi {{customer_name}}, your gym fee of Rs {{amount}} is due on {{due_date}}. - {{gym_name}}";
+      document.getElementById("custAlertToggle").checked = !!c.sendReminderAlerts;
+      document.getElementById("custOnlineCollectToggle").checked = !!c.collectOnline;
+      document.getElementById("custPayLink").value = c.payLink || "";
+      if (c.logo) { document.getElementById("custInvLogoPreview").src = c.logo; document.getElementById("custLogoRow").style.display = "flex"; }
+      if (c.signature) { document.getElementById("custInvSignPreview").src = c.signature; document.getElementById("custSignRow").style.display = "flex"; }
+    }
+
+    async function saveCustomiseSettings() {
+      const logo = document.getElementById("custInvLogoPreview").src;
+      const signature = document.getElementById("custInvSignPreview").src;
+      const customise = {
+        gymName: document.getElementById("custInvGymName").value.trim(),
+        gymAddress: document.getElementById("custInvGymAddress").value.trim(),
+        gymEmail: document.getElementById("custInvGymEmail").value.trim(),
+        gymPhone: document.getElementById("custInvGymPhone").value.trim(),
+        reminderMsg: document.getElementById("custReminderMsg").value.trim(),
+        sendReminderAlerts: document.getElementById("custAlertToggle").checked,
+        collectOnline: document.getElementById("custOnlineCollectToggle").checked,
+        payLink: document.getElementById("custPayLink").value.trim(),
+        logo: logo.startsWith("data:") ? logo : "",
+        signature: signature.startsWith("data:") ? signature : ""
+      };
+      setStatus("customiseStatus", "Saving customisation...", "");
+      try {
+        const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_customise", email: activeEmail, customise }) });
+        if (!(await res.json()).success) throw new Error("Failed to save.");
+        const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+        savedAuth.user.customise = customise;
+        localStorage.setItem("aryanta_auth", JSON.stringify(savedAuth));
+        setStatus("customiseStatus", "Customisation saved!", "success");
+      } catch (err) { setStatus("customiseStatus", "Error: " + getErrorMessage(err), "error"); }
+    }
+
+    function loadSecurityUI(user) {
+      const sec = user.security || { twoFactor: false, subEmail: true, loginAlert: false, autoLock: false, blockDevice: false };
+      const plan = (user.plan || "").toLowerCase();
+      const isPro = plan.includes("pro");
+
+      const tfaBox = document.getElementById("sec2FA");
+      tfaBox.disabled = !isPro;
+      tfaBox.checked = isPro && !!sec.twoFactor;
+      document.getElementById("twoFaBadge").textContent = isPro ? "(Unlocked)" : "(Pro Plan Only)";
+
+      const mobBox = document.getElementById("secMobile");
+      mobBox.disabled = true;
+      mobBox.checked = false;
+
+      document.getElementById("secSubEmail").checked = sec.subEmail !== false;
+      document.getElementById("secLoginAlert").checked = !!sec.loginAlert;
+      document.getElementById("secAutoLock").checked = !!sec.autoLock;
+      document.getElementById("secBlockDevice").checked = !!sec.blockDevice;
+    }
+
+    async function saveSecuritySettings() {
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+      const security = {
+        ...(savedAuth.user.security || {}),
+        twoFactor: document.getElementById("sec2FA").checked,
+        subEmail: document.getElementById("secSubEmail").checked,
+        loginAlert: document.getElementById("secLoginAlert").checked,
+        autoLock: document.getElementById("secAutoLock").checked,
+        blockDevice: document.getElementById("secBlockDevice").checked
+      };
+      const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "save_security_settings", email: activeEmail, security }) });
+      if ((await res.json()).success) {
+        savedAuth.user.security = security;
+        localStorage.setItem("aryanta_auth", JSON.stringify(savedAuth));
+        setupAutoLock(security.autoLock);
+        setStatus("secStatus", "Security settings updated!", "success");
+      }
+    }
+
+    function toggleChangePassBox() {
+      const box = document.getElementById("changePassBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function changeSecurityPassword() {
+      const currentPassword = document.getElementById("secCurrPass").value;
+      const newPassword = document.getElementById("secNewPass").value;
+      const confirmPass = document.getElementById("secConfirmPass").value;
+      if (!currentPassword || newPassword.length < 6 || newPassword !== confirmPass) {
+        setStatus("secPassStatus", "Enter current password and matching new passwords (min 6 chars).", "error");
+        return;
+      }
+      setStatus("secPassStatus", "Updating password...", "");
+      try {
+        const res = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "change_password", email: activeEmail, currentPassword, newPassword }) });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || "Password update failed.");
+        document.getElementById("secCurrPass").value = ""; document.getElementById("secNewPass").value = ""; document.getElementById("secConfirmPass").value = "";
+        setStatus("secPassStatus", "Password changed successfully!", "success");
+      } catch (err) { setStatus("secPassStatus", "Error: " + getErrorMessage(err), "error"); }
+    }
+
+    async function startSecurityForgotOtp() {
+      setStatus("secPassStatus", "Sending 6-digit OTP to your email...", "");
+      otpAttemptCount = 0;
+      if (await dispatchOtp("secPassStatus", true)) {
+        document.getElementById("currPassSection").style.display = "none";
+        document.getElementById("secOtpBox").style.display = "block";
+        setStatus("secPassStatus", "OTP just sent to your email! Enter OTP and your new password.", "success");
+        startSmsTimer("secSmsBtn");
+      }
+    }
+
+    function cancelSecurityOtp() {
+      document.getElementById("secOtpBox").style.display = "none";
+      document.getElementById("currPassSection").style.display = "block";
+      setStatus("secPassStatus", "", "");
+    }
+
+    async function verifySecurityForgotOtp() {
+      const entered = document.getElementById("secOtpInput").value.trim();
+      const newPassword = document.getElementById("secOtpNewPass").value;
+      const confirmPass = document.getElementById("secOtpConfirmPass").value;
+
+      if (entered.length !== 6 || (await sha256(entered + ":" + otpSalt)) !== encryptedOtpHash) {
+        setStatus("secPassStatus", "Incorrect 6-digit OTP.", "error");
+        return;
+      }
+      if (newPassword.length < 6 || newPassword !== confirmPass) {
+        setStatus("secPassStatus", "New password and confirm password must match (min 6 chars).", "error");
+        return;
+      }
+
+      const res = await fetch(WORKER_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "reset_password", email: activeEmail, password: newPassword })
+      });
+      if ((await res.json()).success) {
+        document.getElementById("secOtpInput").value = "";
+        document.getElementById("secOtpNewPass").value = "";
+        document.getElementById("secOtpConfirmPass").value = "";
+        cancelSecurityOtp();
+        setStatus("secPassStatus", "Password updated successfully via OTP!", "success");
+      }
+    }
+
+    function calculateStorageUI(user) {
+      const customers = JSON.parse(localStorage.getItem("aryanta_customers_" + (user.email || "default")) || "[]");
+      const totalMB = (customers.length * 0.005) + (customers.filter(c => c.status === "Paid").length * 0.007) + 0.04 + ((userInvoices.length || 1) * 0.02);
+      const baseGB = (user.plan || "").includes("Pro") ? 30 : (user.plan || "").includes("Go") ? 10 : 5;
+      const extraGB = user.extraStorage === "50 GB" ? 50 : user.extraStorage === "100 GB" ? 100 : user.extraStorage === "Infinity" ? 99999 : 0;
+      const totalGB = baseGB + extraGB;
+      const quotaMB = totalGB * 1024;
+      const pct = Math.min(100, (totalMB / quotaMB) * 100);
+
+      const usedLabel = totalMB >= 1024 ? `${(totalMB / 1024).toFixed(2)} GB` : `${totalMB.toFixed(2)} MB`;
+      const quotaLabel = user.extraStorage === "Infinity" ? "Infinity" : `${totalGB} GB (${quotaMB} MB)`;
+
+      document.getElementById("totalStorageUsed").textContent = `${usedLabel} Used`;
+      document.getElementById("storagePlanQuota").textContent = `Plan Storage: ${quotaLabel}`;
+      document.getElementById("storageProgressFill").style.width = Math.max(2, pct) + "%";
+
+      const warnArea = document.getElementById("storageWarningArea");
+      if (pct >= 80) {
+        warnArea.innerHTML = `<span style="color:var(--error); font-weight:600;">You need to upgrade storage.</span> <button class="btn" style="margin-left:10px;" onclick="document.getElementById('storageUpgradeSection').style.display='block'">Upgrade</button>`;
+      } else {
+        warnArea.innerHTML = `<span style="color:var(--success); font-size:13.5px;">Your storage is healthy.</span>`;
+        document.getElementById("storageUpgradeSection").style.display = "none";
+      }
+    }
+
+    function setStorageCycle(cycle, btnEl) {
+      currentStorageCycle = cycle;
+      btnEl.parentElement.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+      const suffix = cycle === "Monthly" ? "/ month" : cycle === "Quarterly" ? "/ quarter" : "/ year";
+      document.getElementById("st-price-50").textContent = `Rs ${STORAGE_PRICES[cycle]["50 GB"]} ${suffix}`;
+      document.getElementById("st-price-100").textContent = `Rs ${STORAGE_PRICES[cycle]["100 GB"]} ${suffix}`;
+      document.getElementById("st-price-inf").textContent = `Rs ${STORAGE_PRICES[cycle]["Infinity"]} ${suffix}`;
+    }
+
+    function buyStorageAddon(tier) {
+      openBilling(`Storage Add-on: ${tier}`, STORAGE_PRICES[currentStorageCycle][tier], 0, currentStorageCycle, true, true);
+    }
+
+    function handleTicketFileSelect(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        selectedTicketFile = { name: file.name, data: reader.result, type: file.type };
+        const box = document.getElementById("tktFilePreviewContent");
+        box.innerHTML = file.type.startsWith("image/")
+          ? `<img src="${reader.result}" style="width:44px;height:44px;object-fit:cover;border-radius:4px;" /> <span><strong>Image:</strong> ${file.name}</span>`
+          : `<span><strong>PDF Document:</strong> ${file.name}</span>`;
+        document.getElementById("tktUploadPreview").style.display = "flex";
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeTicketFile() {
+      selectedTicketFile = { name: "", data: "", type: "" };
+      document.getElementById("tktFile").value = "";
+      document.getElementById("tktUploadPreview").style.display = "none";
+    }
+
+    function switchSupportView(viewId, btnEl) {
+      ["sup-new", "sup-active", "sup-closed"].forEach(id => (document.getElementById(id).style.display = "none"));
+      document.getElementById(viewId).style.display = "block";
+      btnEl.parentElement.querySelectorAll(".toggle-btn").forEach(b => b.classList.remove("active"));
+      btnEl.classList.add("active");
+    }
+
+    async function loadTickets() {
+      const user = JSON.parse(localStorage.getItem("aryanta_auth") || "{}").user || regData;
+      const plan = (user.plan || "Basic Plan").toLowerCase();
+      const isPro = plan.includes("pro");
+      document.getElementById("supportLimitText").textContent = `Create and track tickets • ${isPro ? "Unlimited (Pro)" : plan.includes("go") ? "Max 10 (Go)" : "Max 5 (Basic)"}`;
+      document.getElementById("proSupportModeGroup").style.display = isPro ? "block" : "none";
+
+      try {
+        const data = await (await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_tickets", email: activeEmail }) })).json();
+        userTickets = data.tickets || [];
+      } catch (_) { userTickets = []; }
+
+      const activeList = userTickets.filter(t => t.status === "active");
+      const closedList = userTickets.filter(t => t.status === "closed");
+
+      document.getElementById("activeTicketsList").innerHTML = activeList.length
+        ? activeList.map(t => {
+            const dt = new Date(t.createdAt);
+            return `
+              <div class="ticket-box" onclick="openTicketModal('${t.ticketId}')">
+                <div>
+                  <div style="font-weight:700; color:var(--blue-dark); font-size:15px;">${t.ticketId} — ${t.subject}</div>
+                  <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Date: ${dt.toLocaleDateString("en-IN")} | Time: ${dt.toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"})} | Mode: ${t.contactMode}</div>
+                </div>
+                <div>${t.companyReply ? `<span class="badge-pill badge-reply">New Reply</span>` : ""}<span class="badge-pill badge-active">Active</span></div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="card" style="color:var(--muted);">No active tickets.</div>`;
+
+      document.getElementById("closedTicketsList").innerHTML = closedList.length
+        ? closedList.map(t => {
+            const dt = new Date(t.createdAt);
+            return `
+              <div class="ticket-box closed" onclick="openTicketModal('${t.ticketId}')">
+                <div>
+                  <div style="font-weight:700; font-size:15px;">${t.ticketId} — ${t.subject}</div>
+                  <div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Date: ${dt.toLocaleDateString("en-IN")} | Time: ${dt.toLocaleTimeString("en-IN", {hour:"2-digit", minute:"2-digit"})}</div>
+                </div>
+                <span class="badge-pill badge-closed">Closed</span>
+              </div>
+            `;
+          }).join("")
+        : `<div class="card" style="color:var(--muted);">No closed tickets.</div>`;
+    }
+
+    function openTicketModal(ticketId) {
+      const t = userTickets.find(x => x.ticketId === ticketId);
+      if (!t) return;
+      const within3Hours = t.status === "active" && (Date.now() - new Date(t.createdAt).getTime()) <= 3 * 60 * 60 * 1000;
+      document.getElementById("modalTicketTitle").textContent = `${t.ticketId} — ${t.subject}`;
+
+      let attachHtml = "";
+      if (t.attachmentData) {
+        attachHtml = t.attachmentData.startsWith("data:image")
+          ? `<div style="margin:10px 0;"><img src="${t.attachmentData}" style="max-width:220px; border-radius:6px; border:1px solid var(--border);" /></div>`
+          : `<div style="margin:10px 0;"><strong>Attachment:</strong> ${t.attachmentName}</div>`;
+      }
+
+      const companyResp = t.companyReply ? `<div style="background:var(--bg); padding:10px 14px; border-radius:6px; border-left:3px solid var(--blue); margin:12px 0;"><strong>Company Response:</strong><br>${t.companyReply}</div>` : `<div style="color:var(--muted); margin:10px 0;">Waiting for company response...</div>`;
+
+      document.getElementById("modalTicketBody").innerHTML = `
+        <p style="white-space:pre-wrap;"><strong>Details:</strong><br>${t.details}</p>
+        ${attachHtml}
+        ${companyResp}
+        ${t.status === "active" ? `
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <label>Send Follow-up Message</label>
+            <textarea id="ticketReplyInput" rows="2" placeholder="Write a message to support..."></textarea>
+            ${t.allowAttachment ? `<div class="upload-box" style="margin-top:8px;"><span style="font-size:12px; color:var(--muted);">Attachment Allowed</span><label for="replyFileInput" class="upload-label">Choose File</label><input type="file" id="replyFileInput" accept="image/*,.pdf" style="display:none;" /></div>` : ""}
+            <button class="btn" onclick="sendTicketReply('${t.ticketId}')">Send Message</button>
+          </div>` : ""}
+        ${within3Hours ? `
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+            <label>Edit Details (Available for 3 hours)</label>
+            <textarea id="editTicketDetailsInput" rows="2">${t.details}</textarea>
+            <div style="margin-top:6px;">
+              <button class="btn" onclick="editActiveTicket('${t.ticketId}')">Save</button>
+              <button class="btn btn-danger" onclick="cancelActiveTicket('${t.ticketId}')">Cancel Ticket</button>
+            </div>
+          </div>` : ""}
+      `;
+      document.getElementById("ticketModal").classList.add("open");
+    }
+
+    function closeTicketModal() { document.getElementById("ticketModal").classList.remove("open"); }
+
+    async function editActiveTicket(ticketId) {
+      const details = document.getElementById("editTicketDetailsInput").value.trim();
+      if (!details) return;
+      await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "edit_ticket", email: activeEmail, ticketId, details }) });
+      closeTicketModal(); await loadTickets();
+    }
+
+    async function cancelActiveTicket(ticketId) {
+      await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "close_ticket", email: activeEmail, ticketId }) });
+      closeTicketModal(); await loadTickets();
+    }
+
+    async function sendTicketReply(ticketId) {
+      const msg = document.getElementById("ticketReplyInput").value.trim();
+      if (!msg) return;
+      await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "reply_ticket", email: activeEmail, ticketId, message: msg }) });
+      closeTicketModal(); await loadTickets();
+    }
+
+    async function submitSupportTicket() {
+      const subject = document.getElementById("tktSubject").value.trim();
+      const details = document.getElementById("tktDetails").value.trim();
+      if (!subject || !details) { setStatus("supportStatus", "Enter subject and details.", "error"); return; }
+      const btn = document.getElementById("submitTicketBtn"); btn.disabled = true;
+      setStatus("supportStatus", "Submitting ticket...", "");
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "create_ticket", email: activeEmail, plan: regData.plan,
+            subject, details, contactMode: document.getElementById("tktContactMode")?.value || "Message",
+            attachmentName: selectedTicketFile.name, attachmentData: selectedTicketFile.data
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error);
+        document.getElementById("tktSubject").value = ""; document.getElementById("tktDetails").value = "";
+        removeTicketFile();
+        setStatus("supportStatus", `Ticket ${data.ticket.ticketId} submitted!`, "success");
+        await loadTickets();
+      } catch (err) { setStatus("supportStatus", "Error: " + getErrorMessage(err), "error"); }
+      finally { btn.disabled = false; }
+    }
+
+    async function openBilling(planName, planPrice, freeMonths, cycle, isRenewal, isStorage = false) {
+      setLoading(true);
+      document.getElementById("razorpayBtn").disabled = false;
+      const now = new Date();
+      const invoiceNo = Math.floor(1000000 + Math.random() * 9000000).toString();
+      const requestId = "REQ-" + Math.floor(10000000 + Math.random() * 90000000);
+      const dateStr = now.toLocaleDateString("en-IN");
+      const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+      let dbExtras = [];
+      if (!isStorage) {
+        try {
+          const data = await (await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "get_billing_extras" }) })).json();
+          if (data.success && Array.isArray(data.extras)) dbExtras = data.extras;
+        } catch (_) {}
+      }
+
+      const baseAmount = isRenewal || isStorage ? planPrice : 149;
+      let runningTotal = baseAmount;
+      const computedExtras = dbExtras.map(item => {
+        const val = Number(item.value ?? item.amount ?? 0);
+        const type = item.type || (val >= 0 ? "+₹" : "-₹");
+        let delta = 0;
+        if (type === "+%") delta = Math.round((baseAmount * val) / 100);
+        else if (type === "-%") delta = -Math.round((baseAmount * Math.abs(val)) / 100);
+        else if (type === "-₹") delta = -Math.abs(val);
+        else delta = val;
+        runningTotal += delta;
+        return { description: item.description, type, value: val, computedAmount: delta };
+      });
+
+      currentBill = {
+        invoiceNo, requestId, date: dateStr, time: timeStr, planName, planPrice, cycle,
+        freeMonths: isRenewal || isStorage ? 0 : freeMonths,
+        registrationFee: isRenewal || isStorage ? 0 : 149,
+        extras: computedExtras, totalPayable: Math.max(1, runningTotal),
+        isRenewal, isStorage, status: "Pending",
+        customerName: regData.name, customerPhone: regData.phone, customerEmail: regData.email
+      };
+
+      renderInvoiceBox(currentBill, false);
+      setLoading(false);
+      if (portalMode) switchPortalTab("portal-billing-overlay"); else showStep("step-billing");
+    }
+
+    function renderInvoiceBox(bill, readOnlyView) {
+      const mountId = portalMode ? "portalBillingMount" : "authBillingMount";
+      const tpl = document.getElementById("sharedInvoiceTemplate");
+      document.getElementById(mountId).appendChild(tpl);
+      tpl.style.display = "block";
+
+      document.getElementById("invNumber").textContent = bill.invoiceNo;
+      document.getElementById("invDate").textContent = bill.date;
+      document.getElementById("invTime").textContent = bill.time;
+      document.getElementById("invStatusLine").innerHTML = bill.status ? `<strong>Status:</strong> ${bill.status}` : "";
+      document.getElementById("invCustName").textContent = bill.customerName || regData.name;
+      document.getElementById("invCustPhone").textContent = bill.customerPhone || regData.phone;
+      document.getElementById("invCustEmail").textContent = bill.customerEmail || regData.email;
+
+      if (bill.paymentId || bill.requestId) {
+        document.getElementById("invRazorpayMeta").style.display = "block";
+        document.getElementById("invTxnId").textContent = bill.paymentId || "N/A";
+        document.getElementById("invReqId").textContent = bill.requestId || "N/A";
+      } else {
+        document.getElementById("invRazorpayMeta").style.display = "none";
+      }
+
+      let rowsHtml = `<tr><td>1</td><td>${bill.planName} (${bill.cycle || "Monthly"})</td><td class="amt">Rs ${bill.planPrice}</td></tr>`;
+      let sr = 2;
+      if (!bill.isRenewal && !bill.isStorage) {
+        rowsHtml += `<tr><td>${sr++}</td><td>New User Free Offer (${bill.freeMonths} Months Free)</td><td class="amt" style="color:var(--success);">- Rs ${bill.planPrice}</td></tr>`;
+        rowsHtml += `<tr><td>${sr++}</td><td>One-Time Registration Charge</td><td class="amt">Rs 149</td></tr>`;
+      }
+      (bill.extras || []).forEach(item => {
+        const amt = Number(item.computedAmount ?? item.amount ?? 0);
+        const sign = amt < 0 ? `- Rs ${Math.abs(amt)}` : `Rs ${amt}`;
+        rowsHtml += `<tr><td>${sr++}</td><td>${item.description}</td><td class="amt">${sign}</td></tr>`;
+      });
+      rowsHtml += `<tr class="total-row"><td colspan="2">Total Payable</td><td class="amt">Rs ${bill.totalPayable}</td></tr>`;
+
+      document.getElementById("billTableBody").innerHTML = rowsHtml;
+      document.getElementById("payBtnAmount").textContent = bill.totalPayable;
+
+      document.getElementById("razorpayBtn").style.display = readOnlyView ? "none" : "inline-block";
+      document.getElementById("cancelTxnBtn").style.display = readOnlyView ? "none" : "inline-block";
+      document.getElementById("printInvBtn").style.display = readOnlyView ? "inline-block" : "none";
+      document.getElementById("closeInvoiceBtn").style.display = readOnlyView && portalMode ? "inline-block" : "none";
+      setStatus("billingStatus", "", "");
+    }
+
+    function abortBeforeRazorpay() {
+      if (portalMode) {
+        switchPortalTab("ptab-subscription", document.getElementById("nav-subscription"));
+      } else {
+        showStep("step-plans");
+      }
+    }
+
+    async function payWithRazorpay() {
+      const btn = document.getElementById("razorpayBtn"); btn.disabled = true;
+      setStatus("billingStatus", "Opening Razorpay...", "");
+      try {
+        const cfg = await (await fetch(WORKER_URL, { method: "GET" })).json();
+        const rzp = new Razorpay({
+          key: cfg.razorpayKey, amount: currentBill.totalPayable * 100, currency: "INR", name: "Aryanta",
+          description: `${currentBill.planName} (${currentBill.cycle})`,
+          prefill: { name: regData.name, email: regData.email, contact: regData.phone },
+          notes: { invoice_no: currentBill.invoiceNo, request_id: currentBill.requestId },
+          theme: { color: "#2563eb" },
+          handler: async (response) => {
+            setStatus("billingStatus", "Payment received! Saving...", "success");
+            await finalizePaymentInFirebase(response.razorpay_payment_id, cfg);
+          },
+          modal: { ondismiss: () => { handleRazorpayCancelled(); } }
+        });
+        rzp.on("payment.failed", () => { handleRazorpayCancelled(); });
+        rzp.open();
+      } catch (err) { btn.disabled = false; setStatus("billingStatus", "Error: " + getErrorMessage(err), "error"); }
+    }
+
+    async function handleRazorpayCancelled() {
+      currentBill.status = "Cancelled";
+      await fetch(WORKER_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save_cancelled_invoice", email: regData.email, invoice: currentBill })
+      });
+      renderInvoiceBox(currentBill, true);
+      document.getElementById("cancelledModal").classList.add("open");
+    }
+
+    function closeCancelledModal() {
+      document.getElementById("cancelledModal").classList.remove("open");
+      if (portalMode) {
+        loadUserInvoices();
+        switchPortalTab("ptab-subdetails", document.getElementById("nav-subdetails"));
+      } else {
+        showStep("step-plans");
+      }
+    }
+
+    async function finalizePaymentInFirebase(paymentId, cfg) {
+      currentBill.paymentId = paymentId;
+      currentBill.status = "Paid";
+      const days = currentBill.cycle === "Quarterly" ? 90 : currentBill.cycle === "Annually" || currentBill.cycle === "Yearly" ? 365 : 30;
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth") || "null");
+      const currentUser = savedAuth?.user || regData;
+
+      let baseTs = Date.now();
+      if (currentUser.expiryTimestamp && currentUser.expiryTimestamp > Date.now()) {
+        baseTs = currentUser.expiryTimestamp;
+      }
+      const newExpiryTs = baseTs + days * 24 * 60 * 60 * 1000;
+      const expiryDate = new Date(newExpiryTs).toLocaleDateString("en-IN");
+
+      let queuedPlan = null;
+      if (portalMode && !currentBill.isStorage && currentUser.plan && currentUser.plan !== currentBill.planName && currentUser.expiryTimestamp && currentUser.expiryTimestamp > Date.now()) {
+        queuedPlan = {
+          plan: currentBill.planName,
+          price: currentBill.planPrice,
+          cycle: currentBill.cycle,
+          expiryDate,
+          expiryTimestamp: newExpiryTs
+        };
+      }
+
+      const data = await (await fetch(WORKER_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "save_plan_and_invoice", email: regData.email,
+          plan: currentBill.isStorage ? regData.plan : currentBill.planName,
+          price: currentBill.isStorage ? regData.price : currentBill.planPrice,
+          cycle: currentBill.cycle,
+          extraStorage: currentBill.isStorage ? currentBill.planName.replace("Storage Add-on: ", "") : (regData.extraStorage || ""),
+          freeMonths: currentBill.freeMonths, isRenewal: currentBill.isRenewal,
+          expiryDate, expiryTimestamp: newExpiryTs, queuedPlan,
+          invoice: { ...currentBill, paymentId, paidAt: new Date().toISOString() }
+        })
+      })).json();
+
+      if (!data.success) throw new Error(data.error || "Failed to save invoice.");
+      localStorage.setItem("aryanta_auth", JSON.stringify({ verified: true, status: "verified successful", user: data.user, loggedInAt: new Date().toISOString() }));
+      if (data.user.security?.subEmail !== false) await sendConfirmationEmail(cfg, expiryDate);
+
+      renderInvoiceBox(currentBill, true);
+      if (portalMode) {
+        await loadUserInvoices(); loadPortalDetails(data.user); calculateStorageUI(data.user); loadCustomiseUI(data.user); loadSecurityUI(data.user);
+        setStatus("billingStatus", queuedPlan ? `Payment successful! ${queuedPlan.plan} will start automatically after ${data.user.expiryDate}.` : "Payment successful! Invoice updated.", "success");
+      } else {
+        document.getElementById("paidInvNo").textContent = currentBill.invoiceNo;
+        showStep("step-payment-success");
+      }
+    }
+
+    async function sendConfirmationEmail(cfg, expiryDate) {
+      const regMsg = `Hi ${regData.name},\n🎉 Registration Successful!\n- Name: ${regData.name}\n- Invoice ID: ${currentBill.invoiceNo}\n- Date: ${currentBill.date}\n- Time: ${currentBill.time}\n- Status: Successful`;
+      const renewMsg = `Hi ${regData.name},\n🎉 Subscription Renewal Successful!\n- Account Name: ${regData.name}\n- Invoice ID: ${currentBill.invoiceNo}\n- Plan Name: ${currentBill.planName}\n- Amount Paid: Rs ${currentBill.totalPayable}\n- Renewal Date: ${currentBill.date}\n- Renewal Time: ${currentBill.time}\n- Next Expiry Date: ${expiryDate}\n- Payment Status: Successful`;
+      try {
+        await emailjs.send(cfg.serviceId, CONFIRM_TEMPLATE_ID, {
+          to_email: regData.email, email: regData.email, name: regData.name,
+          invoice_id: currentBill.invoiceNo, date: currentBill.date, time: currentBill.time,
+          plan_name: currentBill.planName, amount: `Rs ${currentBill.totalPayable}`,
+          renewal_date: currentBill.date, renewal_time: currentBill.time, expiry_date: expiryDate,
+          message: currentBill.isRenewal ? renewMsg : regMsg
+        }, { publicKey: cfg.publicKey });
+      } catch (_) {}
+    }
+  </script>
+</body>
+</html>
