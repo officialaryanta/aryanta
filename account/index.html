@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aryanta — Gym Management Software</title>
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
@@ -21,11 +22,11 @@
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; min-width: 1024px; min-height: 100vh; background: var(--bg); color: var(--text); }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); }
 
-    .auth-wrapper { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 32px; }
+    .auth-wrapper { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
     .container {
-      width: 1080px; min-height: 620px; background: var(--white); border: 1px solid var(--border);
+      width: 100%; max-width: 1080px; min-height: 620px; background: var(--white); border: 1px solid var(--border);
       border-radius: 12px; display: grid; grid-template-columns: 340px 1fr; overflow: hidden;
       box-shadow: 0 16px 40px rgba(37, 99, 235, 0.12);
     }
@@ -43,19 +44,32 @@
     .left-footer { font-size: 12px; color: var(--blue-soft); opacity: 0.85; }
     .right-panel { padding: 36px 42px; display: flex; flex-direction: column; justify-content: center; background: var(--white); }
 
-    .portal-wrapper { display: none; height: 100vh; overflow: hidden; flex-direction: column; }
+    .portal-wrapper { display: none; min-height: 100vh; flex-direction: column; }
     .portal-topbar {
       height: 66px; flex-shrink: 0; background: var(--white); border-bottom: 1px solid var(--border);
-      padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
     }
     .portal-topbar-left { display: flex; align-items: center; gap: 12px; }
+    .portal-topbar-right { display: flex; align-items: center; gap: 12px; }
     .portal-logo { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
     .portal-brand { font-size: 20px; font-weight: 800; color: var(--blue-dark); letter-spacing: 0.5px; }
-    .portal-body { flex: 1; overflow: hidden; display: grid; grid-template-columns: 230px 1fr; }
+    .portal-body { flex: 1; display: grid; grid-template-columns: 230px 1fr; }
+
+    .notif-btn {
+      position: relative; background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+      width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--blue-dark); transition: background 0.2s;
+    }
+    .notif-btn:hover { background: var(--blue-soft); }
+    .notif-badge {
+      position: absolute; top: -5px; right: -5px; background: var(--error); color: var(--white);
+      font-size: 11px; font-weight: 700; min-width: 18px; height: 18px; border-radius: 999px;
+      display: none; align-items: center; justify-content: center; padding: 0 5px;
+    }
 
     .portal-sidebar {
-      background: var(--white); border-right: 1px solid var(--border); height: 100%;
-      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between;
+      background: var(--white); border-right: 1px solid var(--border);
+      padding: 24px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
     }
     .sidebar-nav-group { display: flex; flex-direction: column; gap: 6px; }
     .side-link {
@@ -65,7 +79,7 @@
     .side-link:hover { color: var(--blue); }
     .side-link.active { color: var(--blue-dark); border-left-color: var(--blue); background: var(--bg); }
 
-    .portal-content { height: 100%; overflow-y: auto; padding: 32px 44px; }
+    .portal-content { overflow-y: auto; padding: 28px 36px; }
     .portal-tab { display: none; animation: fadeSlide 0.25s ease; }
     .portal-tab.active { display: block; }
     @keyframes fadeSlide { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -140,11 +154,11 @@
     .data-table td.amt, .data-table th.amt { text-align: right; }
     .data-table tr.total-row td { font-weight: 700; font-size: 15px; background: var(--bg); }
 
-    .sec-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .sec-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border); gap: 12px; }
     .sec-row:last-child { border-bottom: none; }
     .sec-title { font-weight: 600; font-size: 14.5px; }
     .sec-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
-    .sec-toggle { width: 20px; height: 20px; accent-color: var(--blue); cursor: pointer; }
+    .sec-toggle { width: 20px; height: 20px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
 
     .storage-box { background: var(--bg); border: 1px solid var(--blue-soft); border-radius: 8px; padding: 22px; margin-bottom: 20px; }
     .storage-total { font-size: 24px; font-weight: 800; color: var(--blue-dark); margin-bottom: 6px; }
@@ -155,17 +169,48 @@
 
     .upload-box {
       border: 2px dashed var(--blue); border-radius: 8px; padding: 12px 16px; background: var(--bg);
-      display: flex; align-items: center; justify-content: space-between; max-width: 560px;
+      display: flex; align-items: center; justify-content: space-between; max-width: 560px; gap: 10px;
     }
     .upload-label {
       display: inline-block; padding: 8px 16px; background: var(--blue); color: var(--white);
-      border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; margin: 0;
+      border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; margin: 0; white-space: nowrap;
     }
     .upload-label:hover { background: var(--blue-dark); }
     .upload-preview {
       margin-top: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px;
       background: var(--white); display: none; align-items: center; justify-content: space-between; max-width: 560px;
     }
+
+    .adv-stats-bar {
+      display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+    }
+    .adv-stat-pill {
+      background: var(--bg); border: 1px solid var(--blue-soft); border-radius: 8px;
+      padding: 8px 14px; font-size: 13px; font-weight: 600; color: var(--blue-dark);
+    }
+    .adv-gallery {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; margin-top: 14px;
+    }
+    .adv-img-card {
+      border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--white);
+      display: flex; flex-direction: column;
+    }
+    .adv-img-card img { width: 100%; height: 110px; object-fit: cover; }
+    .adv-img-card button {
+      border: none; background: #fee2e2; color: var(--error); font-size: 12px; font-weight: 700;
+      padding: 6px; cursor: pointer; width: 100%;
+    }
+    .adv-img-card button:hover { background: var(--error); color: var(--white); }
+
+    .notif-item {
+      border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 8px;
+      padding: 14px; margin-bottom: 10px; background: var(--white);
+    }
+    .notif-item.warn { border-left-color: var(--warn); }
+    .notif-item.success { border-left-color: var(--success); }
+    .notif-title { font-weight: 700; font-size: 14px; color: var(--text); margin-bottom: 4px; }
+    .notif-desc { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .notif-time { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
 
     .ticket-grid { display: flex; flex-direction: column; gap: 12px; }
     .ticket-box {
@@ -183,11 +228,11 @@
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none;
-      justify-content: center; align-items: center; z-index: 999;
+      justify-content: center; align-items: center; z-index: 999; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 640px; max-height: 85vh; overflow-y: auto; background: var(--white);
+      width: 100%; max-width: 640px; max-height: 85vh; overflow-y: auto; background: var(--white);
       border-radius: 10px; padding: 24px 28px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
       animation: fadeSlide 0.25s ease;
     }
@@ -210,13 +255,13 @@
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .invoice-box { border: 1px solid var(--border); border-radius: 8px; padding: 24px; background: var(--white); page-break-inside: avoid; }
-    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--blue); padding-bottom: 14px; margin-bottom: 16px; }
+    .invoice-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--blue); padding-bottom: 14px; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
     .company-brand { display: flex; align-items: center; gap: 12px; }
     .invoice-logo { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; border: 1px solid var(--border); }
     .company-details h3 { margin: 0; font-size: 20px; color: var(--blue-dark); }
     .company-details p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
     .invoice-meta { text-align: right; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
-    .customer-bar { background: var(--bg); padding: 10px 14px; border-radius: 6px; font-size: 13px; display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .customer-bar { background: var(--bg); padding: 10px 14px; border-radius: 6px; font-size: 13px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 
     .success-anim-wrap { text-align: center; padding: 24px 0; }
     .checkmark-circle {
@@ -225,6 +270,21 @@
       animation: popIn 0.5s ease-out forwards; margin-bottom: 14px;
     }
     @keyframes popIn { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+      .left-panel { padding: 28px 22px; }
+      .right-panel { padding: 26px 20px; }
+      .portal-body { grid-template-columns: 1fr; }
+      .portal-sidebar { border-right: none; border-bottom: 1px solid var(--border); padding: 12px 14px; }
+      .sidebar-nav-group { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+      .side-link { border-left: none; border-bottom: 2px solid transparent; padding: 8px 10px; font-size: 13px; }
+      .side-link.active { border-left-color: transparent; border-bottom-color: var(--blue); }
+      .portal-content { padding: 18px 14px; }
+      .meta-grid { grid-template-columns: repeat(2, 1fr); }
+      .plans-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
 
     @page { size: A4; margin: 10mm; }
     @media print {
@@ -324,7 +384,7 @@
           <div class="plans-grid">
             <div class="plan-card">
               <div>
-                <h3>Basic Plan</h3><div class="plan-price">Rs 299 / month</div>
+                <h3>Basic Plan</h3><div class="plan-price">Rs 239 / month</div>
                 <div class="promo-badge">Get Basic for 3 months FREE just by paying registration charge</div>
                 <ul class="plan-features">
                   <li>Up to 5GB space</li><li>Member registration</li><li>Membership management</li>
@@ -332,7 +392,7 @@
                   <li>Basic dashboard</li><li>Invoice generation</li>
                 </ul>
               </div>
-              <button class="btn" onclick="openBilling('Basic Plan', 299, 3, 'Monthly', false)">Pay &amp; Join</button>
+              <button class="btn" onclick="openBilling('Basic Plan', 239, 3, 'Monthly', false)">Pay &amp; Join</button>
             </div>
             <div class="plan-card featured">
               <div>
@@ -374,7 +434,7 @@
             <h2>Payment Successful!</h2>
             <p class="subtext">Confirmation sent to your email. Invoice #<strong id="paidInvNo"></strong> is ready.</p>
             <button class="btn" onclick="window.print()">Download Your Invoice</button>
-            <button class="btn btn-outline" onclick="window.location.href='https://aryanta.in/dashboard'">Go to Dashboard</button>
+            <button class="btn btn-outline" onclick="window.location.href='dashboard.html'">Go to Dashboard</button>
           </div>
         </section>
 
@@ -405,8 +465,15 @@
         <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="portal-logo" />
         <div class="portal-brand">ARYANTA</div>
       </div>
-      <div>
-        <button class="btn" style="margin:0;" onclick="window.location.href='https://aryanta.in/dashboard'">Back to Home</button>
+      <div class="portal-topbar-right">
+        <button class="notif-btn" id="notifBellBtn" type="button" aria-label="Notifications" onclick="openNotificationsModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+          <span class="notif-badge" id="notifBadge">0</span>
+        </button>
+        <button class="btn" style="margin:0;" onclick="window.location.href='dashboard.html'">Back to Home</button>
       </div>
     </header>
 
@@ -416,6 +483,7 @@
           <button class="side-link active" id="nav-details" onclick="switchPortalTab('ptab-details', this)">Your Details</button>
           <button class="side-link" id="nav-subdetails" onclick="switchPortalTab('ptab-subdetails', this)">Subscription Details</button>
           <button class="side-link" id="nav-subscription" onclick="switchPortalTab('ptab-subscription', this)">Subscription</button>
+          <button class="side-link" id="nav-advertise" onclick="switchPortalTab('ptab-advertise', this)">Advertisement</button>
           <button class="side-link" id="nav-customise" onclick="switchPortalTab('ptab-customise', this)">Customise</button>
           <button class="side-link" id="nav-security" onclick="switchPortalTab('ptab-security', this)">Security</button>
           <button class="side-link" id="nav-storage" onclick="switchPortalTab('ptab-storage', this)">Storage</button>
@@ -427,7 +495,7 @@
       <main class="portal-content">
 
         <section id="ptab-details" class="portal-tab active">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
             <div>
               <h2>Your Details</h2>
               <p class="subtext" style="margin-bottom:4px;">Account summary, personal details, and gym branding.</p>
@@ -498,7 +566,7 @@
           <h2>Subscription Details</h2>
           <p class="subtext">Your active plan and complete invoice history (cancelled invoices remain for 7 days).</p>
           <div class="card" id="runningPlanCard"></div>
-          <div class="card">
+          <div class="card" style="overflow-x:auto;">
             <h3 style="margin-top:0;">All Subscriptions &amp; Invoices</h3>
             <table class="data-table">
               <thead><tr><th>Sr No</th><th>Invoice ID</th><th>Plan / Item</th><th>Amount</th><th>Date</th><th>Status</th><th>Open Invoice</th></tr></thead>
@@ -518,7 +586,7 @@
           <div class="plans-grid">
             <div class="plan-card">
               <div>
-                <h3>Basic Plan</h3><div class="plan-price" id="price-basic">Rs 299 / month</div>
+                <h3>Basic Plan</h3><div class="plan-price" id="price-basic">Rs 239 / month</div>
                 <ul class="plan-features">
                   <li>Up to 5GB space</li><li>Member registration</li><li>Membership management</li>
                   <li>Payment tracking</li><li>Attendance management</li><li>Invoice generation</li>
@@ -548,6 +616,50 @@
               </div>
               <button class="btn portal-plan-btn" onclick="selectPortalPlan('Pro Plan')">Select Pro</button>
             </div>
+          </div>
+        </section>
+
+        <!-- NEW: Advertisement Tab -->
+        <section id="ptab-advertise" class="portal-tab">
+          <h2>Advertisement &amp; Feedback</h2>
+          <p class="subtext">Enable advertising to showcase your gym name, logo, address, feedback, and photos on the Aryanta website.</p>
+
+          <div class="card">
+            <div class="sec-row" style="padding-top:0;">
+              <div>
+                <div class="sec-title">Allow to Advertise My Gym</div>
+                <div class="sec-desc">When enabled, your gym details, feedback, and uploaded photos appear under Connected Gyms.</div>
+              </div>
+              <input type="checkbox" class="sec-toggle" id="advEnableToggle" onchange="saveAdvertisement()" />
+            </div>
+
+            <div class="form-group" style="margin-top:16px;">
+              <label>Enter Your Feedback</label>
+              <textarea id="advFeedbackInput" rows="3" placeholder="Share your feedback about Aryanta Gym Software..."></textarea>
+              <button class="btn" type="button" onclick="saveAdvertisement()">Save / Update Feedback</button>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:18px; margin-top:18px;">
+              <h3 style="margin:0 0 10px;">Gym Advertisement Photos</h3>
+              <div class="adv-stats-bar">
+                <div class="adv-stat-pill" id="advDailyStat">Today: 0 / 10 Images</div>
+                <div class="adv-stat-pill" id="advTotalStat">Total: 0 / 100 Images</div>
+              </div>
+
+              <div id="advUpgradeNotice" style="display:none; background:#fef3c7; border:1px solid #f59e0b; padding:12px 14px; border-radius:8px; margin-bottom:14px; font-size:13.5px;">
+                <strong>Limit Reached (100 Images):</strong> Upgrade to the <strong>Pro Plan</strong> to unlock up to <strong>250 advertisement images</strong>!
+                <button class="btn" style="margin-left:10px; margin-top:0; padding:6px 14px;" onclick="switchPortalTab('ptab-subscription', document.getElementById('nav-subscription'))">Upgrade to Pro</button>
+              </div>
+
+              <div class="upload-box">
+                <span style="font-size:13px; color:var(--muted);">Upload gym images (Max 10/day)</span>
+                <label for="advImagesInput" class="upload-label">Upload Image(s)</label>
+                <input type="file" id="advImagesInput" accept="image/*" multiple style="display:none;" onchange="handleAdvImageUpload(this)" />
+              </div>
+
+              <div class="adv-gallery" id="advGallery"></div>
+            </div>
+            <div id="advStatus" class="status"></div>
           </div>
         </section>
 
@@ -663,7 +775,7 @@
           </div>
 
           <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
               <div>
                 <h3 style="margin:0;">Password Management</h3>
                 <span style="font-size:13px; color:var(--muted);">Update your account login password</span>
@@ -778,6 +890,17 @@
     </div>
   </div>
 
+  <!-- Notifications Modal -->
+  <div class="modal-backdrop" id="notifModal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+        <h3 style="margin:0; color:var(--blue-dark);">Notifications</h3>
+        <button class="close-x" onclick="closeNotificationsModal()">✕</button>
+      </div>
+      <div id="notifListBody"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="ticketModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
@@ -862,9 +985,9 @@
     const CONFIRM_TEMPLATE_ID = "template_qiyhfbm";
 
     const PLAN_PRICES = {
-      Monthly: { "Basic Plan": 299, "Go Plan": 399, "Pro Plan": 699 },
+      Monthly: { "Basic Plan": 239, "Go Plan": 399, "Pro Plan": 699 },
       Quarterly: { "Basic Plan": 1499, "Go Plan": 1999, "Pro Plan": 2799 },
-      Annually: { "Basic Plan": 2999, "Go Plan": 3999, "Pro Plan": 6599 }
+      Annually: { "Basic Plan": 2499, "Go Plan": 3999, "Pro Plan": 6599 }
     };
 
     const STORAGE_PRICES = {
@@ -878,7 +1001,7 @@
     let activeEmail = "", activePhone = "", otpAttemptCount = 0;
     let cooldownInterval = null, smsTimerInterval = null, autoLockTimer = null;
     let pending2FAUser = null, currentPlanCycle = "Monthly", currentStorageCycle = "Monthly";
-    let portalMode = false, userInvoices = [], userTickets = [];
+    let portalMode = false, userInvoices = [], userTickets = [], adminNotifications = [];
     let selectedTicketFile = { name: "", data: "", type: "" };
     const COOLDOWN_SECONDS = [30, 60, 180];
 
@@ -895,7 +1018,6 @@
       const resetTimer = () => {
         clearTimeout(autoLockTimer);
         autoLockTimer = setTimeout(() => {
-          alert("Session locked due to 30 minutes of inactivity.");
           logoutPortal();
         }, 30 * 60 * 1000);
       };
@@ -921,12 +1043,14 @@
           (async () => {
             await loadUserInvoices();
             loadPortalDetails(savedAuth.user);
+            loadAdvertisementUI(savedAuth.user);
             loadSecurityUI(savedAuth.user);
             loadCustomiseUI(savedAuth.user);
             calculateStorageUI(savedAuth.user);
             await loadTickets();
+            await loadNotifications(savedAuth.user);
           })(),
-          new Promise(r => setTimeout(r, 2000))
+          new Promise(r => setTimeout(r, 1500))
         ]);
 
         setLoading(false);
@@ -994,6 +1118,267 @@
       document.getElementById(rowId).style.display = "none";
     }
 
+    /* ---------------- Notifications + Excel Import ---------------- */
+    async function loadNotifications(user) {
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "get_notifications", email: activeEmail })
+        });
+        const data = await res.json();
+        adminNotifications = Array.isArray(data.notifications) ? data.notifications : [];
+      } catch (_) {
+        adminNotifications = [];
+      }
+      renderNotifications(user);
+    }
+
+    function buildSoftwareNotifications(user) {
+      const items = [];
+      const isNewUser = !user.excelUploaded && (!userInvoices || userInvoices.length <= 1);
+
+      items.push({
+        type: "success",
+        title: `Welcome to Aryanta, ${user.name || "Gym Owner"}!`,
+        desc: "Your gym software account is active. Manage members, attendance, billing, and advertisements from your dashboard.",
+        time: user.createdAt ? new Date(user.createdAt).toLocaleDateString("en-IN") : "Just now"
+      });
+
+      if (!user.excelUploaded) {
+        items.push({
+          type: "info",
+          isExcelPrompt: true,
+          title: "Import Your Members via Excel (Within 24 Hours)",
+          desc: "Since you are new, you can upload your Excel data (.xlsx, .xls, .csv) here and get all your members added to your account within 24 hours.",
+          time: isNewUser ? "Recommended Setup" : "Pending"
+        });
+      } else {
+        items.push({
+          type: "success",
+          title: "Excel Member Data Uploaded",
+          desc: `File "${user.excelFileName || "members.xlsx"}" is saved in the database. All members will be added to your account within 24 hours.`,
+          time: user.excelUploadedAt ? new Date(user.excelUploadedAt).toLocaleDateString("en-IN") : "Saved"
+        });
+      }
+
+      if (user.expiryTimestamp) {
+        const daysLeft = Math.ceil((user.expiryTimestamp - Date.now()) / (1000 * 60 * 60 * 24));
+        if (daysLeft <= 7) {
+          items.push({
+            type: "warn",
+            title: daysLeft <= 0 ? "Subscription Expired" : `Subscription Ending in ${daysLeft} Day(s)`,
+            desc: `Your ${user.plan || "Basic Plan"} expires on ${user.expiryDate}. Renew now to keep all features active.`,
+            time: user.expiryDate || ""
+          });
+        }
+      }
+
+      (userInvoices || []).filter(inv => (inv.status || "Paid") === "Paid").slice(0, 3).forEach(inv => {
+        items.push({
+          type: "success",
+          title: `Payment Successful — Invoice #${inv.invoiceNo}`,
+          desc: `Received Rs ${inv.totalPayable} for ${inv.planName} (${inv.cycle || "Monthly"}).`,
+          time: `${inv.date || ""} ${inv.time || ""}`.trim()
+        });
+      });
+
+      return items;
+    }
+
+    function renderNotifications(user) {
+      const swList = buildSoftwareNotifications(user);
+      const all = [
+        ...adminNotifications.map(n => ({ type: n.type || "info", title: n.title || "Admin Notice", desc: n.message || n.desc || "", time: n.date || "" })),
+        ...swList
+      ];
+
+      const badge = document.getElementById("notifBadge");
+      badge.textContent = String(all.length);
+      badge.style.display = all.length > 0 ? "inline-flex" : "none";
+
+      document.getElementById("notifListBody").innerHTML = all.map(n => `
+        <div class="notif-item ${n.type || ""}">
+          <div class="notif-title">${n.title}</div>
+          <div class="notif-desc">${n.desc}</div>
+          ${n.isExcelPrompt ? `
+            <div style="margin-top:10px;">
+              <label for="excelUploadInput" class="upload-label" style="display:inline-block;">Upload Excel File</label>
+              <input type="file" id="excelUploadInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(this)" />
+              <div id="excelUploadStatus" class="status" style="margin-top:8px;"></div>
+            </div>` : ""}
+          ${n.time ? `<div class="notif-time">${n.time}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function openNotificationsModal() {
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth") || "{}");
+      renderNotifications(savedAuth.user || regData);
+      document.getElementById("notifModal").classList.add("open");
+    }
+
+    function closeNotificationsModal() {
+      document.getElementById("notifModal").classList.remove("open");
+    }
+
+    async function handleExcelUpload(input) {
+      const file = input.files[0];
+      if (!file) return;
+      setStatus("excelUploadStatus", "Uploading and saving Excel file to database...", "");
+
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const uploadedAt = new Date().toISOString();
+          const res = await fetch(WORKER_URL, {
+            method: "POST", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "upload_member_excel",
+              email: activeEmail,
+              fileName: file.name,
+              fileData: reader.result,
+              uploadedAt
+            })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.error || "Database save failed.");
+
+          const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+          savedAuth.user.excelUploaded = true;
+          savedAuth.user.excelFileName = file.name;
+          savedAuth.user.excelUploadedAt = uploadedAt;
+          localStorage.setItem("aryanta_auth", JSON.stringify(savedAuth));
+
+          setStatus("excelUploadStatus", "Saved to database! Your members will be added within 24 hours.", "success");
+          setTimeout(() => renderNotifications(savedAuth.user), 1200);
+        } catch (err) {
+          setStatus("excelUploadStatus", "Error: " + getErrorMessage(err), "error");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ---------------- Advertisement (Feedback + 10/day, 100/250 Total Image Limits) ---------------- */
+    function getTodayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getAdvLimits(user) {
+      const isPro = (user.plan || "").toLowerCase().includes("pro");
+      return { dailyLimit: 10, totalLimit: isPro ? 250 : 100, isPro };
+    }
+
+    function loadAdvertisementUI(user) {
+      const adv = user.advertisement || { allowAdvertise: false, feedback: "", photos: [], dailyUploads: {} };
+      const { dailyLimit, totalLimit, isPro } = getAdvLimits(user);
+      const todayCount = (adv.dailyUploads && adv.dailyUploads[getTodayKey()]) || 0;
+      const totalCount = Array.isArray(adv.photos) ? adv.photos.length : 0;
+
+      document.getElementById("advEnableToggle").checked = !!adv.allowAdvertise;
+      document.getElementById("advFeedbackInput").value = adv.feedback || "";
+      document.getElementById("advDailyStat").textContent = `Today: ${todayCount} / ${dailyLimit} Images`;
+      document.getElementById("advTotalStat").textContent = `Total: ${totalCount} / ${totalLimit} Images`;
+      document.getElementById("advUpgradeNotice").style.display = (!isPro && totalCount >= 100) ? "block" : "none";
+
+      const gallery = document.getElementById("advGallery");
+      gallery.innerHTML = totalCount > 0
+        ? adv.photos.map((src, idx) => `
+            <div class="adv-img-card">
+              <img src="${src}" alt="Gym Image ${idx + 1}" />
+              <button type="button" onclick="removeAdvImage(${idx})">Remove</button>
+            </div>
+          `).join("")
+        : `<div style="font-size:13px; color:var(--muted);">No advertisement images uploaded yet.</div>`;
+    }
+
+    async function persistAdvertisement(advObj, msgText) {
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+      const user = savedAuth.user;
+      setStatus("advStatus", "Saving to database...", "");
+      try {
+        const res = await fetch(WORKER_URL, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "save_advertisement",
+            email: activeEmail,
+            allowAdvertise: advObj.allowAdvertise,
+            feedback: advObj.feedback,
+            photos: advObj.photos,
+            dailyUploads: advObj.dailyUploads
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.error || "Database save failed.");
+        user.advertisement = advObj;
+        localStorage.setItem("aryanta_auth", JSON.stringify(savedAuth));
+        loadAdvertisementUI(user);
+        setStatus("advStatus", msgText || "Advertisement settings saved!", "success");
+      } catch (err) {
+        setStatus("advStatus", "Error: " + getErrorMessage(err), "error");
+      }
+    }
+
+    async function saveAdvertisement() {
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+      const prevAdv = savedAuth.user.advertisement || { photos: [], dailyUploads: {} };
+      const advObj = {
+        ...prevAdv,
+        allowAdvertise: document.getElementById("advEnableToggle").checked,
+        feedback: document.getElementById("advFeedbackInput").value.trim()
+      };
+      await persistAdvertisement(advObj, "Advertisement & feedback saved!");
+    }
+
+    async function handleAdvImageUpload(input) {
+      const files = Array.from(input.files || []);
+      if (!files.length) return;
+
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+      const user = savedAuth.user;
+      const adv = user.advertisement || { allowAdvertise: true, feedback: "", photos: [], dailyUploads: {} };
+      const { dailyLimit, totalLimit, isPro } = getAdvLimits(user);
+      const todayKey = getTodayKey();
+      const todayCount = (adv.dailyUploads && adv.dailyUploads[todayKey]) || 0;
+      const currentTotal = Array.isArray(adv.photos) ? adv.photos.length : 0;
+
+      if (todayCount + files.length > dailyLimit) {
+        setStatus("advStatus", `Daily limit is ${dailyLimit} images/day. You can upload ${Math.max(0, dailyLimit - todayCount)} more today.`, "error");
+        input.value = "";
+        return;
+      }
+      if (currentTotal + files.length > totalLimit) {
+        setStatus("advStatus", isPro ? `Maximum limit of ${totalLimit} images reached.` : `Total limit of 100 images reached. Upgrade to Pro for 250 images!`, "error");
+        input.value = "";
+        return;
+      }
+
+      const newImages = await Promise.all(files.map(f => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => resolve("");
+        reader.readAsDataURL(f);
+      })));
+
+      const valid = newImages.filter(Boolean);
+      const updatedAdv = {
+        allowAdvertise: document.getElementById("advEnableToggle").checked,
+        feedback: document.getElementById("advFeedbackInput").value.trim(),
+        photos: [...(adv.photos || []), ...valid],
+        dailyUploads: { ...(adv.dailyUploads || {}), [todayKey]: todayCount + valid.length }
+      };
+      input.value = "";
+      await persistAdvertisement(updatedAdv, `${valid.length} image(s) uploaded and saved!`);
+    }
+
+    async function removeAdvImage(index) {
+      const savedAuth = JSON.parse(localStorage.getItem("aryanta_auth"));
+      const adv = savedAuth.user.advertisement || { photos: [], dailyUploads: {} };
+      const updatedPhotos = (adv.photos || []).filter((_, i) => i !== index);
+      const updatedAdv = { ...adv, photos: updatedPhotos };
+      await persistAdvertisement(updatedAdv, "Image removed!");
+    }
+
+    /* ---------------- OTP & Auth ---------------- */
     function startSmsTimer(btnId = "smsOtpBtn") {
       clearInterval(smsTimerInterval);
       const smsBtn = document.getElementById(btnId);
@@ -1167,7 +1552,7 @@
           showStep("step-signup-password");
         } else if (otpMode === "2fa_login") {
           localStorage.setItem("aryanta_auth", JSON.stringify({ verified: true, status: "verified successful", user: pending2FAUser, loggedInAt: new Date().toISOString() }));
-          window.location.href = "https://aryanta.in/dashboard";
+          window.location.href = "dashboard.html";
         } else {
           await new Promise(r => setTimeout(r, 1200));
           showStep("step-forgot-password");
@@ -1201,7 +1586,7 @@
           return;
         }
         localStorage.setItem("aryanta_auth", JSON.stringify({ verified: true, status: "verified successful", user: data.user, loggedInAt: new Date().toISOString() }));
-        window.location.href = "https://aryanta.in/dashboard";
+        window.location.href = "dashboard.html";
       } catch (err) { setStatus("loginStatus", "Error: " + getErrorMessage(err), "error"); btn.disabled = false; }
     }
 
@@ -1333,7 +1718,7 @@
       document.getElementById("runningPlanCard").innerHTML = `
         <h3 style="margin-top:0; color:var(--blue-dark);">Running Plan: ${user.plan || "Basic Plan"}</h3>
         <div style="font-size:14px; color:var(--muted);">
-          <strong>Cycle:</strong> ${user.cycle || "Monthly"} | <strong>Amount:</strong> Rs ${user.price || 299} | <strong>Expiry:</strong> ${user.expiryDate || calcExpiry}
+          <strong>Cycle:</strong> ${user.cycle || "Monthly"} | <strong>Amount:</strong> Rs ${user.price || 239} | <strong>Expiry:</strong> ${user.expiryDate || calcExpiry}
           ${user.queuedPlan ? `<br><strong style="color:var(--blue-dark);">Queued Next Plan:</strong> ${user.queuedPlan.plan} (Starts after ${user.expiryDate})` : ""}
         </div>
       `;
@@ -1914,7 +2299,8 @@
 
       renderInvoiceBox(currentBill, true);
       if (portalMode) {
-        await loadUserInvoices(); loadPortalDetails(data.user); calculateStorageUI(data.user); loadCustomiseUI(data.user); loadSecurityUI(data.user);
+        await loadUserInvoices(); loadPortalDetails(data.user); loadAdvertisementUI(data.user); calculateStorageUI(data.user); loadCustomiseUI(data.user); loadSecurityUI(data.user);
+        renderNotifications(data.user);
         setStatus("billingStatus", queuedPlan ? `Payment successful! ${queuedPlan.plan} will start automatically after ${data.user.expiryDate}.` : "Payment successful! Invoice updated.", "success");
       } else {
         document.getElementById("paidInvNo").textContent = currentBill.invoiceNo;
