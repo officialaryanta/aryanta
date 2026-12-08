@@ -1,1074 +1,1411 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fff0f6">
-<title>A Little Birthday Surprise 💗</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
-
-<style>
-:root {
-  --pink: #ed86b2;
-  --darkpink: #c85b91;
-  --light: #fff0f6;
-  --text: #693b54;
-}
-
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow-x: hidden;
-  font-family: 'DM Sans', sans-serif;
-  color: var(--text);
-  background: linear-gradient(135deg,#fff7fa,#ffe8f1,#fff0f6,#fce4f0);
-}
-
-button {
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.background {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.blob {
-  position: absolute;
-  width: 280px;
-  height: 280px;
-  background: #ffb3d1;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: .45;
-  animation: blobMove 10s infinite alternate ease-in-out;
-}
-
-.blob.one { top: -120px; left: -100px; }
-.blob.two { bottom: -120px; right: -100px; background: #e6b2ee; animation-delay: -5s; }
-
-@keyframes blobMove {
-  to { transform: translate(60px,70px) scale(1.3); }
-}
-
-#particles {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.particle {
-  position: absolute;
-  bottom: -50px;
-  opacity: 0;
-  animation: floatUp linear infinite;
-}
-
-@keyframes floatUp {
-  0% { transform: translateY(0) rotate(0); opacity: 0; }
-  15% { opacity: .65; }
-  85% { opacity: .5; }
-  100% { transform: translateY(-115vh) rotate(100deg); opacity: 0; }
-}
-
-.page {
-  position: relative;
-  z-index: 2;
-  min-height: 100vh;
-  min-height: 100dvh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 25px 16px;
-}
-
-.card {
-  width: 100%;
-  max-width: 460px;
-  padding: 34px 25px;
-  text-align: center;
-  border-radius: 30px;
-  background: rgba(255,255,255,.74);
-  border: 1px solid rgba(255,255,255,.9);
-  box-shadow: 0 20px 70px rgba(182,91,135,.13);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  animation: enter .9s cubic-bezier(.2,.8,.2,1);
-}
-
-@keyframes enter {
-  from { opacity: 0; transform: translateY(35px) scale(.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-.hidden { display: none !important; }
-
-.top-icon {
-  font-size: 45px;
-  display: inline-block;
-  margin-bottom: 15px;
-  animation: heartbeat 1.8s infinite;
-}
-
-@keyframes heartbeat {
-  0%,100% { transform: scale(1); }
-  15% { transform: scale(1.18); }
-  30% { transform: scale(1); }
-  45% { transform: scale(1.12); }
-}
-
-.loader-dots {
-  display: inline-flex;
-  gap: 8px;
-  margin: 18px 0 8px;
-}
-
-.loader-dots span {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--pink);
-  animation: dotBounce 1.2s infinite ease-in-out;
-}
-
-.loader-dots span:nth-child(2) { animation-delay: .15s; }
-.loader-dots span:nth-child(3) { animation-delay: .3s; }
-
-@keyframes dotBounce {
-  0%,80%,100% { transform: scale(.6); opacity: .45; }
-  40% { transform: scale(1.15); opacity: 1; }
-}
-
-.eyebrow {
-  font-size: 10px;
-  letter-spacing: 3px;
-  font-weight: 800;
-  color: var(--darkpink);
-  margin-bottom: 15px;
-}
-
-h1,h2 {
-  font-family: 'Playfair Display', serif;
-  font-weight: 600;
-}
-
-h1 {
-  font-size: clamp(34px,9vw,45px);
-  line-height: 1.2;
-  margin-bottom: 12px;
-}
-
-h2 {
-  font-size: 34px;
-  margin-bottom: 15px;
-}
-
-.pink {
-  color: var(--darkpink);
-  font-style: italic;
-}
-
-.description {
-  color: #967187;
-  font-size: 14px;
-  line-height: 1.8;
-  margin-bottom: 24px;
-}
-
-.divider {
-  width: 55px;
-  height: 3px;
-  background: #f3b0cd;
-  border-radius: 10px;
-  margin: 22px auto;
-}
-
-/* Countdown */
-
-.countdown {
-  display: grid;
-  grid-template-columns: repeat(4,1fr);
-  gap: 8px;
-  margin: 24px 0;
-}
-
-.time-box {
-  padding: 14px 4px;
-  border-radius: 15px;
-  background: linear-gradient(145deg,#fff1f7,#ffe2ed);
-  border: 1px solid #f8d4e3;
-  box-shadow: 0 5px 15px rgba(207,115,158,.08);
-}
-
-.time-number {
-  font-size: clamp(22px,6vw,29px);
-  font-weight: 800;
-  color: #b74d81;
-  font-variant-numeric: tabular-nums;
-}
-
-.time-label {
-  font-size: 9px;
-  color: #aa7992;
-  letter-spacing: 1px;
-  margin-top: 5px;
-  font-weight: 700;
-}
-
-.birthday-note {
-  font-family: 'Playfair Display',serif;
-  color: #bd6c95;
-  font-size: 17px;
-  font-style: italic;
-  margin-bottom: 25px;
-}
-
-.question-intro {
-  font-size: 16px;
-  font-weight: 700;
-  margin: 15px 0 18px;
-}
-
-.locked-box {
-  padding: 18px 16px;
-  border-radius: 18px;
-  background: linear-gradient(145deg,#fff4f9,#ffe9f2);
-  border: 1px solid #f5cde0;
-  margin-top: 10px;
-}
-
-.locked-message {
-  font-size: 15px;
-  font-weight: 600;
-  color: #8f4b6e;
-  line-height: 1.6;
-}
-
-.locked-box .btn {
-  margin-top: 16px;
-}
-
-.btn {
-  display: block;
-  width: 100%;
-  padding: 16px;
-  border: none;
-  border-radius: 16px;
-  font-size: 15px;
-  font-weight: 800;
-  transition: .3s;
-}
-
-.btn-primary {
-  background: linear-gradient(110deg,#f39bc1,#d96b9e);
-  color: white;
-  box-shadow: 0 9px 23px rgba(210,95,149,.25);
-}
-
-.btn-primary:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 13px 27px rgba(210,95,149,.35);
-}
-
-.btn:active { transform: scale(.97); }
-
-.btn:disabled {
-  opacity: .6;
-  cursor: wait;
-  transform: none;
-}
-
-.btn-row {
-  display: flex;
-  gap: 12px;
-  margin-top: 14px;
-}
-
-.btn-row .btn { flex: 1; }
-
-.btn-no {
-  background: #fff;
-  color: #a46e88;
-  border: 1px solid #f1cddd;
-}
-
-.footer {
-  color: #bd99ad;
-  font-size: 10px;
-  letter-spacing: 1px;
-  margin-top: 25px;
-}
-
-/* Question typing */
-
-.typing-text {
-  font-family: 'Playfair Display',serif;
-  font-size: clamp(26px,7vw,34px);
-  line-height: 1.45;
-  min-height: 100px;
-  margin: 20px 0;
-}
-
-.cursor {
-  display: inline-block;
-  width: 2px;
-  height: 27px;
-  background: #d96b9e;
-  animation: blink .7s infinite;
-  vertical-align: middle;
-}
-
-@keyframes blink { 50% { opacity: 0; } }
-
-.choices {
-  display: grid;
-  gap: 12px;
-  margin: 24px 0;
-  opacity: 0;
-  transform: translateY(15px);
-  transition: .6s;
-  pointer-events: none;
-}
-
-.choices.visible {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.choice {
-  background: white;
-  color: #81536c;
-  border: 1px solid #f1d1e0;
-  border-radius: 15px;
-  padding: 16px;
-  font-size: 16px;
-  font-weight: 700;
-  transition: .25s;
-}
-
-.choice.selected {
-  background: #ffe6f1;
-  border: 2px solid #e77eae;
-  color: #b84d80;
-}
-
-.submit {
-  opacity: 0;
-  pointer-events: none;
-  transition: .4s;
-}
-
-.submit.visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-/* NO page */
-
-.sad-icon {
-  font-size: 65px;
-  margin-bottom: 20px;
-  animation: heartbeat 2s infinite;
-}
-
-.sad-text {
-  color: #9c7188;
-  font-size: 15px;
-  line-height: 1.9;
-  margin-bottom: 25px;
-}
-
-/* Confirmation */
-
-.success-icon {
-  font-size: 65px;
-  margin-bottom: 20px;
-  animation: heartbeat 1.5s infinite;
-}
-
-#saveStatus,
-#questionStatus {
-  min-height: 20px;
-  font-size: 12px;
-  color: #b34b7c;
-  margin-top: 12px;
-}
-
-@media(max-width:370px) {
-  .card { padding: 28px 17px; }
-  .time-box { padding: 11px 2px; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*::before,*::after {
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: .01ms !important;
-  }
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aryanta Admin — Software &amp; Earnings Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    @media print {
+      body * { visibility: hidden; }
+      #invoice-print-area, #invoice-print-area * { visibility: visible; }
+      #invoice-print-area { position: fixed; left: 0; top: 0; width: 100%; background: #fff; padding: 20px; }
+      .no-print { display: none !important; }
+    }
+  </style>
 </head>
+<body class="bg-slate-50 text-slate-900 antialiased">
 
-<body>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2.5 rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-xl">
+    <i data-lucide="check-circle-2" class="h-5 w-5 text-blue-600 shrink-0"></i>
+    <span id="toast-msg">Updated.</span>
+  </div>
 
-<div class="background">
-  <div class="blob one"></div>
-  <div class="blob two"></div>
-</div>
-<div id="particles"></div>
-
-<main class="page">
-
-  <!-- PAGE 0: LOADING -->
-  <section class="card" id="loadingPage">
-    <div class="top-icon">🎀</div>
-    <div class="eyebrow">✦ PREPARING YOUR SURPRISE ✦</div>
-    <h2>Just a moment...</h2>
-    <p class="description" style="margin-bottom: 10px;">
-      Loading your special birthday countdown 💗
-    </p>
-    <div class="loader-dots" aria-label="Loading">
-      <span></span>
-      <span></span>
-      <span></span>
-    </div>
-  </section>
-
-
-  <!-- PAGE 1: COUNTDOWN -->
-  <section class="card hidden" id="home">
-
-    <div class="top-icon">🎀</div>
-    <div class="eyebrow">✦ A SPECIAL DAY IS APPROACHING ✦</div>
-
-    <h1>Hey, <span class="pink" id="displayName">Sanaviya</span>!</h1>
-
-    <p class="description">
-      Your birthday is coming soon! 🥹<br>
-      Someone is secretly excited for your special day.
-    </p>
-
-    <div class="divider"></div>
-
-    <div class="eyebrow">COUNTING EVERY SECOND UNTIL YOUR DAY</div>
-
-    <div class="countdown">
-      <div class="time-box">
-        <div class="time-number" id="days">00</div>
-        <div class="time-label">DAYS</div>
-      </div>
-      <div class="time-box">
-        <div class="time-number" id="hours">00</div>
-        <div class="time-label">HOURS</div>
-      </div>
-      <div class="time-box">
-        <div class="time-number" id="minutes">00</div>
-        <div class="time-label">MINS</div>
-      </div>
-      <div class="time-box">
-        <div class="time-number" id="seconds">00</div>
-        <div class="time-label">SECS</div>
-      </div>
-    </div>
-
-    <div class="birthday-note">
-      A little magic is waiting for you... ✨
-    </div>
-
-    <div class="divider"></div>
-
-    <!-- Shown before she answers -->
-    <div id="questionPrompt">
-      <div class="question-intro">
-        Can I ask one question to you? 🥺
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <div class="flex items-center gap-3">
+        <button id="mobile-sidebar-btn" type="button" aria-label="Toggle Menu"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden">
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+        <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo"
+             class="h-10 w-10 rounded-lg border border-slate-200 object-cover" />
+        <div>
+          <div class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+            ARYANTA <span class="text-blue-600">ADMIN</span>
+          </div>
+          <div class="text-[11px] font-medium text-slate-500">Gym Software Control Panel</div>
+        </div>
       </div>
 
-      <button class="btn btn-primary" id="yesStart">
-        Yes, of course! 💗
-      </button>
+      <!-- Search Bar -->
+      <div class="relative w-full sm:max-w-md order-3 sm:order-2">
+        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
+        <input id="global-search" type="text"
+               placeholder="Search invoice no, gym name, phone, email..."
+               class="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
+      </div>
 
-      <div class="btn-row">
-        <button class="btn btn-no" id="noStart">No 🙈</button>
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button id="refresh-db-btn" type="button"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
+          <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+          Refresh DB
+        </button>
       </div>
     </div>
+  </header>
 
-    <!-- Shown once she answers (locked state) -->
-    <div id="lockedBox" class="locked-box hidden">
-      <p class="locked-message" id="lockedMessage">
-        Hey Sanaviya, visit this page after the timer ends! 💗
-      </p>
-      <button class="btn btn-primary hidden" id="visitBtn">
-        Visit 💗
-      </button>
+  <div class="mx-auto flex max-w-7xl flex-col lg:flex-row min-h-[calc(100vh-68px)]">
+    <!-- Sidebar (Fixed / Sticky on desktop so it does not move on scroll) -->
+    <aside id="admin-sidebar" class="hidden w-full border-b border-slate-200 bg-white p-4 lg:block lg:w-60 lg:border-b-0 lg:border-r lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
+      <nav class="flex flex-row flex-wrap gap-1.5 lg:flex-col">
+        <button type="button" data-tab="dashboard"
+                class="nav-tab flex items-center gap-2.5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition">
+          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
+          Dashboard
+        </button>
+        <button type="button" data-tab="software"
+                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
+          <i data-lucide="dumbbell" class="h-4 w-4"></i>
+          Software Users
+        </button>
+        <button type="button" data-tab="transactions"
+                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
+          <i data-lucide="receipt" class="h-4 w-4"></i>
+          Transactions
+        </button>
+        <button type="button" data-tab="leads"
+                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
+          <i data-lucide="phone-call" class="h-4 w-4"></i>
+          Leads, Excel &amp; Tickets
+        </button>
+        <button type="button" data-tab="notifications"
+                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
+          <i data-lucide="bell" class="h-4 w-4"></i>
+          Send Notification
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8">
+      <div id="db-status-banner" class="mb-5 hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"></div>
+
+      <!-- 1. Dashboard Tab -->
+      <section id="tab-dashboard" class="admin-panel space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
+            <p class="text-sm text-slate-500">Live software usage and monthly earnings from Firebase.</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <select id="filter-month" aria-label="Select Month"
+                    class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
+              <option value="0">January</option>
+              <option value="1">February</option>
+              <option value="2">March</option>
+              <option value="3">April</option>
+              <option value="4">May</option>
+              <option value="5">June</option>
+              <option value="6">July</option>
+              <option value="7">August</option>
+              <option value="8">September</option>
+              <option value="9">October</option>
+              <option value="10">November</option>
+              <option value="11">December</option>
+            </select>
+            <select id="filter-year" aria-label="Select Year"
+                    class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
+            </select>
+          </div>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Software in Use</p>
+            <p id="kpi-total-software" class="mt-2 text-3xl font-extrabold text-slate-900">0</p>
+            <p id="kpi-active-sub" class="mt-1 text-xs font-medium text-blue-600">0 active subscriptions</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p id="kpi-month-label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selected Month Earning</p>
+            <p id="kpi-month-earning" class="mt-2 text-3xl font-extrabold text-slate-900">₹0</p>
+            <p id="kpi-month-invoices" class="mt-1 text-xs font-medium text-slate-500">0 paid invoices</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Last Month Earning</p>
+            <p id="kpi-prev-earning" class="mt-2 text-3xl font-extrabold text-slate-900">₹0</p>
+            <p id="kpi-prev-label" class="mt-1 text-xs font-medium text-slate-500">Previous month</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Growth vs Last Month</p>
+            <p id="kpi-growth" class="mt-2 text-3xl font-extrabold text-emerald-600">0%</p>
+            <p class="mt-1 text-xs font-medium text-slate-500">Month-over-month</p>
+          </div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Earnings Growth Report</h2>
+              <p class="text-xs text-slate-500">Monthly revenue trend for <span id="chart-year-label">2026</span></p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="earningsChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Software Users Tab -->
+      <section id="tab-software" class="admin-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Software Users</h1>
+            <p class="text-sm text-slate-500">Click any gym card to view details, generate temporary password, grant free plans, or inspect invoices.</p>
+          </div>
+          <span id="users-count-badge" class="rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold text-blue-700">0 Users</span>
+        </div>
+
+        <div id="software-users-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
+      </section>
+
+      <!-- 3. Transactions Tab -->
+      <section id="tab-transactions" class="admin-panel hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-bold text-slate-900">Subscription Transactions</h1>
+            <p class="text-sm text-slate-500">All payments received from software subscriptions. Click any row to view full details.</p>
+          </div>
+          <span id="transactions-count-badge" class="rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold text-blue-700">0 Transactions</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-2.5 pr-4">Sr No</th>
+                <th class="py-2.5 pr-4">Invoice</th>
+                <th class="py-2.5 pr-4">Date</th>
+                <th class="py-2.5 pr-4">Time</th>
+                <th class="py-2.5 pr-4">Amount</th>
+                <th class="py-2.5 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="transactions-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Leads, Excel & Tickets Tab -->
+      <section id="tab-leads" class="admin-panel hidden space-y-6">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Leads, Excel Imports &amp; Support Tickets</h1>
+          <p class="text-sm text-slate-500">Manage landing page leads, member Excel uploads, and active customer support tickets.</p>
+        </div>
+
+        <!-- Leads -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
+          <h2 class="mb-3 text-base font-bold text-slate-900">Get in Touch Leads</h2>
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr><th class="py-2.5 pr-4">Name</th><th class="py-2.5 pr-4">Phone</th><th class="py-2.5 pr-4">Date</th><th class="py-2.5 text-right">Action</th></tr>
+            </thead>
+            <tbody id="leads-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Excel Imports -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
+          <h2 class="mb-3 text-base font-bold text-slate-900">Excel Member Upload Requests (24hr Queue)</h2>
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-2.5 pr-4">Gym Name</th>
+                <th class="py-2.5 pr-4">Email</th>
+                <th class="py-2.5 pr-4">Phone</th>
+                <th class="py-2.5 pr-4">File</th>
+                <th class="py-2.5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="excel-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+
+        <!-- Customer Support Tickets (Active only; closed tickets are visible inside Manage Account) -->
+        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
+          <h2 class="mb-3 text-base font-bold text-slate-900">Active Customer Support Tickets (from index.html)</h2>
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-2.5 pr-4">Ticket ID</th>
+                <th class="py-2.5 pr-4">Gym / Email</th>
+                <th class="py-2.5 pr-4">Subject</th>
+                <th class="py-2.5 pr-4">Status</th>
+                <th class="py-2.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="all-tickets-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. Send Admin Notification Tab -->
+      <section id="tab-notifications" class="admin-panel hidden space-y-5">
+        <div>
+          <h1 class="text-2xl font-bold text-slate-900">Send Software Popup Notification</h1>
+          <p class="text-sm text-slate-500">Broadcast a subject and message as a popup notification to all gyms' software.</p>
+        </div>
+
+        <form id="admin-notif-form" class="max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+          <div>
+            <label for="n-title" class="block text-xs font-semibold text-slate-700">Subject</label>
+            <input id="n-title" type="text" required placeholder="e.g. Important Software Update"
+                   class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none" />
+          </div>
+          <div>
+            <label for="n-msg" class="block text-xs font-semibold text-slate-700">Message</label>
+            <textarea id="n-msg" rows="4" required placeholder="Write the popup message for all gyms..."
+                      class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none"></textarea>
+          </div>
+          <button type="submit" class="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+            Send Popup to All Gyms
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- User Details Dashboard Modal -->
+  <div id="user-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-5xl rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
+        <div class="flex items-center gap-3">
+          <div id="ud-logo-wrap"></div>
+          <div>
+            <h2 id="ud-gym-name" class="text-xl font-bold text-slate-900">Gym Name</h2>
+            <p id="ud-owner-sub" class="text-sm font-medium text-blue-600">Owner</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="ud-open-manage-btn" type="button"
+                  class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+            <i data-lucide="settings" class="h-4 w-4"></i>
+            Manage Account
+          </button>
+          <button id="close-user-modal" type="button" aria-label="Close"
+                  class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- User Details Grid -->
+      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-3.5">
+          <p class="text-[11px] font-bold uppercase text-blue-700">Total Members in Gym</p>
+          <p id="ud-total-members" class="mt-1 text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Current Subscription</p>
+          <p id="ud-plan" class="mt-1 text-base font-bold text-slate-900">-</p>
+          <p id="ud-expiry" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Phone &amp; Email</p>
+          <p id="ud-phone" class="mt-1 text-sm font-semibold text-slate-900">-</p>
+          <p id="ud-email" class="truncate text-xs text-slate-600">-</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+          <p class="text-[11px] font-bold uppercase text-slate-500">Address &amp; Pin</p>
+          <p id="ud-address" class="mt-1 text-sm font-semibold text-slate-900">-</p>
+          <p id="ud-pin" class="text-xs text-slate-600">Pin: -</p>
+        </div>
+      </div>
+
+      <!-- Manage Section (Toggled via Manage Account button) -->
+      <div id="ud-manage-panel" class="mt-5 hidden rounded-2xl border border-blue-200 bg-blue-50/30 p-4 sm:p-5 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-3">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-mtab="notif" class="manage-subtab rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white">Send Notification</button>
+            <button type="button" data-mtab="temp-pass" class="manage-subtab rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">Temporary Password</button>
+            <button type="button" data-mtab="free-plan" class="manage-subtab rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">Give Free Plan</button>
+            <button type="button" data-mtab="support" class="manage-subtab rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">View Support Tickets</button>
+          </div>
+          <button id="um-open-whatsapp-btn" type="button"
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
+            <i data-lucide="message-circle" class="h-3.5 w-3.5"></i>
+            Open WhatsApp
+          </button>
+        </div>
+
+        <!-- Manage Subtab 1: Send Notification -->
+        <div id="mtab-notif" class="manage-subpanel space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Send Direct Notification to User</h3>
+          <input id="um-notif-title" type="text" placeholder="Notification Title (optional)"
+                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm" />
+          <textarea id="um-notif-msg" rows="2" placeholder="Enter notification message for this gym owner..."
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"></textarea>
+          <button id="um-send-notif-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+            Send Notification
+          </button>
+        </div>
+
+        <!-- Manage Subtab 2: Temporary Password (8-digit, 24hr expiry, own password also works) -->
+        <div id="mtab-temp-pass" class="manage-subpanel hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Make Temporary Password (24 Hours)</h3>
+              <p class="text-xs text-slate-500">Generates an 8-digit temporary password valid for 24 hours. The user's own password continues to work as well.</p>
+            </div>
+            <button id="um-gen-temp-pass-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+              Generate 8-Digit Temp Password
+            </button>
+          </div>
+
+          <div id="um-temp-pass-box" class="hidden rounded-xl border border-blue-200 bg-white p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p class="text-[11px] font-bold uppercase text-slate-500">Temporary Password</p>
+                <p id="um-temp-pass-val" class="mt-0.5 font-mono text-xl font-extrabold tracking-widest text-blue-700">--------</p>
+              </div>
+              <button id="um-copy-temp-pass-btn" type="button" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                Copy
+              </button>
+            </div>
+            <p id="um-temp-pass-expiry" class="mt-2 text-xs font-medium text-slate-600"></p>
+          </div>
+        </div>
+
+        <!-- Manage Subtab 3: Give Free Plan -->
+        <div id="mtab-free-plan" class="manage-subpanel hidden space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Give Free Plan to User</h3>
+          <div class="grid gap-3 sm:grid-cols-2 max-w-md">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700">Select Plan</label>
+              <select id="fp-plan" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="Basic Plan">Basic Plan</option>
+                <option value="Go Plan">Go Plan</option>
+                <option value="Pro Plan">Pro Plan</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700">Total Days</label>
+              <input id="fp-days" type="number" min="1" value="30" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+            </div>
+          </div>
+          <button id="fp-save-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+            Grant Free Plan
+          </button>
+        </div>
+
+        <!-- Manage Subtab 4: View User Support Tickets -->
+        <div id="mtab-support" class="manage-subpanel hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-bold text-slate-900">User Support Tickets</h3>
+            <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+              <button type="button" data-st="active" class="st-filter rounded-md bg-blue-600 px-3 py-1 text-xs font-semibold text-white">Active</button>
+              <button type="button" data-st="closed" class="st-filter rounded-md px-3 py-1 text-xs font-semibold text-slate-600">Expired / Closed</button>
+            </div>
+          </div>
+          <div id="um-tickets-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- Invoices Table -->
+      <div class="mt-5">
+        <h3 class="mb-2.5 text-sm font-bold uppercase tracking-wider text-slate-700">All Subscription Invoices (Click row to open)</h3>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-sm">
+            <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="px-3.5 py-2.5">Sr No</th>
+                <th class="px-3.5 py-2.5">Invoice ID</th>
+                <th class="px-3.5 py-2.5">Plan / Item</th>
+                <th class="px-3.5 py-2.5">Cycle</th>
+                <th class="px-3.5 py-2.5">Amount</th>
+                <th class="px-3.5 py-2.5">Date</th>
+                <th class="px-3.5 py-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody id="ud-invoices-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <div id="saveStatus"></div>
+  <!-- Invoice / Transaction Viewer Modal -->
+  <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div id="invoice-print-area" class="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between border-b-2 border-blue-600 pb-4 mb-4">
+        <div class="flex items-center gap-3">
+          <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="h-12 w-12 rounded-lg border border-slate-200 object-cover" />
+          <div>
+            <h3 class="text-xl font-bold text-blue-700">Aryanta</h3>
+            <p class="text-xs text-slate-500">New Town, Kolkata</p>
+            <p class="text-xs text-slate-500">Email: support@aryanta.in | Phone: 8603467878</p>
+          </div>
+        </div>
+        <div class="text-right text-xs text-slate-600 space-y-0.5">
+          <div><strong>Invoice No:</strong> #<span id="iv-no"></span></div>
+          <div><strong>Date:</strong> <span id="iv-date"></span></div>
+          <div><strong>Time:</strong> <span id="iv-time"></span></div>
+          <div><strong>Status:</strong> <span id="iv-status"></span></div>
+        </div>
+      </div>
 
-    <div class="footer">MADE WITH LOVE · JUST FOR YOU ♡</div>
-  </section>
+      <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg bg-blue-50 px-3.5 py-2.5 text-xs text-slate-700">
+        <div><strong>Made By (User):</strong> <span id="iv-name"></span></div>
+        <div><strong>User Phone:</strong> <span id="iv-phone"></span></div>
+        <div><strong>Gym Name:</strong> <span id="iv-gym"></span></div>
+        <div><strong>Email:</strong> <span id="iv-email"></span></div>
+        <div><strong>Subscription:</strong> <span id="iv-sub"></span></div>
+        <div><strong>Amount:</strong> <span id="iv-amount" class="font-bold text-blue-700"></span></div>
+      </div>
 
+      <div id="iv-rzp-meta" class="mb-4 hidden rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+        <strong>Transaction ID:</strong> <span id="iv-txn"></span> &nbsp;|&nbsp;
+        <strong>Request ID:</strong> <span id="iv-req"></span>
+      </div>
 
-  <!-- PAGE 2: NO RESPONSE -->
-  <section class="card hidden" id="sadPage">
+      <table class="w-full border-collapse text-sm mb-5">
+        <thead>
+          <tr class="bg-blue-50 text-blue-800">
+            <th class="border border-slate-200 px-3 py-2 text-left w-16">Sr No</th>
+            <th class="border border-slate-200 px-3 py-2 text-left">Description</th>
+            <th class="border border-slate-200 px-3 py-2 text-right w-32">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="iv-table-body"></tbody>
+      </table>
 
-    <div class="sad-icon">🥺💔</div>
-    <div class="eyebrow">OH NOOO!</div>
-
-    <h2>What? You selected <span class="pink">NO?</span></h2>
-
-    <p class="sad-text">
-      I'm sad now... 🥺<br>
-      I just wanted to ask you one little question.<br><br>
-      You don't even want to listen to me?
-      <br><br>
-      Pleaseee? 💗
-    </p>
-
-    <button class="btn btn-primary" id="tryAgain">
-      Okay, ask me! 🥹
-    </button>
-
-    <div class="footer">MY HEART IS A LITTLE SAD NOW ♡</div>
-  </section>
-
-
-  <!-- PAGE 3: NAME QUESTION -->
-  <section class="card hidden" id="questionPage">
-
-    <div class="top-icon">💌</div>
-    <div class="eyebrow">✦ JUST ONE LITTLE QUESTION ✦</div>
-
-    <div class="typing-text">
-      <span id="typed"></span><span class="cursor"></span>
+      <div class="no-print flex justify-end gap-2">
+        <button id="iv-print-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">Print / Download</button>
+        <button id="iv-close-btn" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Close</button>
+      </div>
     </div>
+  </div>
 
-    <p class="description">
-      Choose whichever name you love the most. 💕
-    </p>
+  <!-- Ticket Reply / Management Modal -->
+  <div id="ticket-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-start justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h3 id="td-title" class="text-base font-bold text-slate-900">Ticket</h3>
+          <p id="td-meta" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="td-close-btn" type="button" aria-label="Close" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
 
-    <div class="choices" id="choices">
-      <button class="choice" data-name="Sana">Sana 🌷</button>
-      <button class="choice" data-name="Sanaviya">Sanaviya 🦋</button>
-      <button class="choice" data-name="Naviya">Naviya ✨</button>
+      <div class="rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700 whitespace-pre-wrap" id="td-details"></div>
+
+      <div id="td-attach-box" class="hidden rounded-xl border border-slate-200 p-3 text-xs">
+        <span class="font-bold text-slate-700">Uploaded Document:</span>
+        <a id="td-download-link" href="#" download="attachment" class="ml-2 font-semibold text-blue-600 underline">Download Attachment</a>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-slate-700">Admin Reply</label>
+        <textarea id="td-reply-input" rows="3" placeholder="Write reply to customer..."
+                  class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
+      </div>
+
+      <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
+        <input id="td-allow-attach" type="checkbox" class="h-4 w-4 accent-blue-600" />
+        Allow customer to attach more documents in reply
+      </label>
+
+      <div class="flex flex-wrap gap-2 pt-2">
+        <button id="td-send-reply-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+          Send Reply
+        </button>
+        <button id="td-mark-complete-btn" type="button" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
+          Mark Completed
+        </button>
+      </div>
     </div>
+  </div>
 
-    <button class="btn btn-primary submit" id="submit" disabled>
-      Submit my answer 💗
-    </button>
+  <!-- Firebase SDK + Admin Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 
-    <div id="questionStatus"></div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyAwGhNSMwRYrYFAgXOR0X0Obkw6W5vMhgo",
+      authDomain: "aryanta-mart-a8893.firebaseapp.com",
+      databaseURL: "https://aryanta-mart-a8893-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "aryanta-mart-a8893",
+      storageBucket: "aryanta-mart-a8893.firebasestorage.app",
+      messagingSenderId: "172379612804",
+      appId: "1:172379612804:web:884725600536708b9784d1",
+      measurementId: "G-WE6LL7TDM7"
+    };
 
-    <div class="footer">YOUR ANSWER MATTERS TO ME ♡</div>
-  </section>
+    initializeApp(firebaseConfig);
+    const DB_URL = firebaseConfig.databaseURL.replace(/\/$/, "");
 
+    let allUsers = [];
+    let allInvoices = [];
+    let allLeadsObj = {};
+    let allExcelObj = {};
+    let allTicketsObj = {};
+    let earningsChart = null;
+    let currentUser = null;
+    let currentUserEmailKey = "";
+    let currentUserInvoices = [];
+    let currentUserTickets = [];
+    let currentTicketFilter = "active";
+    let activeTicketContext = null;
 
-  <!-- PAGE 4: SUCCESS -->
-  <section class="card hidden" id="successPage">
+    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const now = new Date();
+    const filterMonth = document.getElementById('filter-month');
+    const filterYear = document.getElementById('filter-year');
 
-    <div class="success-icon">💖</div>
-    <div class="eyebrow">✦ ANSWER RECEIVED ✦</div>
+    for (let y = now.getFullYear() + 1; y >= 2024; y--) {
+      const opt = document.createElement('option');
+      opt.value = String(y);
+      opt.textContent = String(y);
+      filterYear.appendChild(opt);
+    }
+    filterMonth.value = String(now.getMonth());
+    filterYear.value = String(now.getFullYear());
 
-    <h2>Yayyy! <span class="pink">Thank you!</span></h2>
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3200);
+    }
 
-    <p class="description">
-      From now on, I'll call you
-      <br><br>
-      <strong id="finalName" style="font-size:27px;color:#c85b91"></strong>
-      <br><br>
-      I hope this little surprise makes you smile. 🥹
-    </p>
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
 
-    <div class="divider"></div>
-    <div class="birthday-note">Your special countdown continues... ✨</div>
+    function getGymNameForUser(u) {
+      return u?.gymDetails?.gymName || u?.customise?.gymName || u?.gymName || 'Unnamed Gym';
+    }
 
-    <button class="btn btn-primary" id="backHome">
-      Back to my birthday countdown 💗
-    </button>
+    function getGymNameByEmail(email) {
+      const u = allUsers.find(x => (x.email || '').toLowerCase() === (email || '').toLowerCase());
+      return u ? getGymNameForUser(u) : '-';
+    }
 
-    <div class="footer">WITH LOVE, ALWAYS ♡</div>
-  </section>
+    function parseInvoiceDate(inv) {
+      if (inv.paidAt) return new Date(inv.paidAt);
+      if (inv.createdAt) return new Date(inv.createdAt);
+      if (inv.date) {
+        const parts = inv.date.split(/[\/\-]/);
+        if (parts.length === 3) {
+          const d = Number(parts[0]), m = Number(parts[1]) - 1, y = Number(parts[2]);
+          if (y > 2000) return new Date(y, m, d);
+        }
+        const parsed = new Date(inv.date);
+        if (!isNaN(parsed)) return parsed;
+      }
+      return null;
+    }
 
-</main>
+    document.getElementById('mobile-sidebar-btn').addEventListener('click', () => {
+      document.getElementById('admin-sidebar').classList.toggle('hidden');
+    });
 
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.nav-tab').forEach((b) => {
+          b.classList.remove('bg-blue-600', 'text-white');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-blue-600', 'text-white');
+        btn.classList.remove('text-slate-600');
 
-<script type="module">
+        document.querySelectorAll('.admin-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('tab-' + target).classList.remove('hidden');
 
-// FIREBASE SDK
-import { initializeApp }
-  from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+        if (window.innerWidth < 1024) {
+          document.getElementById('admin-sidebar').classList.add('hidden');
+        }
+      });
+    });
 
-import {
-  getDatabase,
-  ref,
-  set,
-  update,
-  push,
-  get
-} from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+    async function fetchFirebaseNode(path) {
+      const res = await fetch(`${DB_URL}/aryanta_gym/${path}.json`);
+      const data = await res.json();
+      if (!res.ok || data?.error) throw new Error(data?.error || `Failed to fetch ${path}`);
+      return data;
+    }
 
+    function updateDashboard() {
+      const selMonth = Number(filterMonth.value);
+      const selYear = Number(filterYear.value);
+      const prevMonth = selMonth === 0 ? 11 : selMonth - 1;
+      const prevYear = selMonth === 0 ? selYear - 1 : selYear;
 
-// YOUR FIREBASE CONFIG
-const firebaseConfig = {
-  apiKey: "AIzaSyA2LFjhw79KbX8uAToobgj732aYOsuy74k",
-  authDomain: "vote-3df4d.firebaseapp.com",
-  databaseURL: "https://vote-3df4d-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "vote-3df4d",
-  storageBucket: "vote-3df4d.firebasestorage.app",
-  messagingSenderId: "39376456060",
-  appId: "1:39376456060:web:f1423fbddff9eebceb3cf9",
-  measurementId: "G-YLTL5SLBCF"
-};
+      const activeCount = allUsers.filter(u => u.status === 'active').length;
+      document.getElementById('kpi-total-software').textContent = String(allUsers.length);
+      document.getElementById('kpi-active-sub').textContent = `${activeCount} active subscriptions`;
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
+      const paidInvoices = allInvoices.filter(inv => (inv.status || 'Paid') === 'Paid');
 
+      let currTotal = 0, currCount = 0, prevTotal = 0;
+      const monthlySeries = new Array(12).fill(0);
 
-// ==================================
-// CONFIGURATION - BIRTHDAY & REDIRECT
-// ==================================
+      paidInvoices.forEach((inv) => {
+        const dt = parseInvoiceDate(inv);
+        if (!dt || isNaN(dt)) return;
+        const amt = Number(inv.totalPayable || inv.amount || 0);
+        const m = dt.getMonth();
+        const y = dt.getFullYear();
 
-// Birthday: 8 December 2026, India (IST) midnight
-const BIRTHDAY = "2026-12-08T00:00:00+05:30";
-const REDIRECT_URL = "https://aryanta.in/love";
-
-
-// ==================================
-// VISITOR SESSION
-// ==================================
-
-const STORAGE_KEY = "sana_birthday_visitor";
-
-let visitorId = localStorage.getItem(STORAGE_KEY);
-
-if (!visitorId) {
-  visitorId = push(ref(db, "birthdayResponses/visitors")).key;
-  localStorage.setItem(STORAGE_KEY, visitorId);
-}
-
-const visitorRef = ref(db, "birthdayResponses/visitors/" + visitorId);
-const nowISO = () => new Date().toISOString();
-
-let target = new Date(BIRTHDAY).getTime();
-let questionStartedAt = null;
-let selectedName = "";
-let currentSavedName = "Sanaviya";
-let isLocked = false;
-let saving = false;
-let databaseReady = false;
-
-
-// ==================================
-// PAGE NAVIGATION
-// ==================================
-
-const pages = [
-  "loadingPage",
-  "home",
-  "sadPage",
-  "questionPage",
-  "successPage"
-];
-
-function showPage(pageId) {
-  pages.forEach(id => {
-    document.getElementById(id).classList.add("hidden");
-  });
-
-  const page = document.getElementById(pageId);
-  page.classList.remove("hidden");
-
-  page.style.animation = "none";
-  void page.offsetWidth;
-  page.style.animation = "enter .7s ease";
-}
-
-
-// ==================================
-// LOCK HOME PAGE UI
-// ==================================
-
-function applyNameAndLockState(name, locked) {
-  currentSavedName = name || "Sanaviya";
-  document.getElementById("displayName").textContent = currentSavedName;
-
-  isLocked = Boolean(locked);
-
-  const questionPrompt = document.getElementById("questionPrompt");
-  const lockedBox = document.getElementById("lockedBox");
-
-  if (isLocked) {
-    questionPrompt.classList.add("hidden");
-    lockedBox.classList.remove("hidden");
-  } else {
-    questionPrompt.classList.remove("hidden");
-    lockedBox.classList.add("hidden");
-  }
-
-  updateCountdown();
-}
-
-
-// ==================================
-// INITIALIZE VISITOR RECORD
-// ==================================
-
-async function initializeVisitor() {
-  try {
-    const snapshot = await get(visitorRef);
-
-    if (snapshot.exists()) {
-      const data = snapshot.val();
-
-      await update(visitorRef, {
-        lastVisitedAt: nowISO()
+        if (y === selYear) monthlySeries[m] += amt;
+        if (y === selYear && m === selMonth) { currTotal += amt; currCount += 1; }
+        if (y === prevYear && m === prevMonth) { prevTotal += amt; }
       });
 
-      const savedName = data.currentName || data.firstAnswer || "Sanaviya";
-      const alreadyAnswered = Boolean(data.locked || data.firstAnswer);
+      document.getElementById('kpi-month-label').textContent = `${monthNames[selMonth]} ${selYear} Earning`;
+      document.getElementById('kpi-month-earning').textContent = '₹' + currTotal.toLocaleString('en-IN');
+      document.getElementById('kpi-month-invoices').textContent = `${currCount} paid invoice(s)`;
+      document.getElementById('kpi-prev-earning').textContent = '₹' + prevTotal.toLocaleString('en-IN');
+      document.getElementById('kpi-prev-label').textContent = `${monthNames[prevMonth]} ${prevYear}`;
+      document.getElementById('chart-year-label').textContent = String(selYear);
 
-      applyNameAndLockState(savedName, alreadyAnswered);
-    } else {
-      await set(visitorRef, {
-        firstOpenedAt: nowISO(),
-        lastVisitedAt: nowISO(),
-        currentName: "Sanaviya",
-        initialized: true,
-        locked: false
+      const growthEl = document.getElementById('kpi-growth');
+      if (prevTotal === 0) {
+        growthEl.textContent = currTotal > 0 ? '+100%' : '0%';
+        growthEl.className = 'mt-2 text-3xl font-extrabold text-emerald-600';
+      } else {
+        const pct = (((currTotal - prevTotal) / prevTotal) * 100).toFixed(1);
+        growthEl.textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
+        growthEl.className = `mt-2 text-3xl font-extrabold ${pct >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
+      }
+
+      const ctx = document.getElementById('earningsChart');
+      if (ctx && window.Chart) {
+        if (earningsChart) earningsChart.destroy();
+        earningsChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: monthNames,
+            datasets: [{
+              label: `Earnings (₹) — ${selYear}`,
+              data: monthlySeries,
+              backgroundColor: monthNames.map((_, idx) => idx === selMonth ? '#2563eb' : '#93c5fd'),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.15)' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderSoftwareUsers(query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = allUsers.filter((u) => {
+        if (!q) return true;
+        const gName = getGymNameForUser(u).toLowerCase();
+        const oName = (u.name || '').toLowerCase();
+        const phone = (u.phone || '').toLowerCase();
+        const email = (u.email || '').toLowerCase();
+        const hasMatchingInvoice = allInvoices.some(inv =>
+          (inv.customerEmail || '').toLowerCase() === email &&
+          String(inv.invoiceNo || '').toLowerCase().includes(q)
+        );
+        return gName.includes(q) || oName.includes(q) || phone.includes(q) || email.includes(q) || hasMatchingInvoice;
       });
 
-      applyNameAndLockState("Sanaviya", false);
+      document.getElementById('users-count-badge').textContent = `${filtered.length} User(s)`;
+      const grid = document.getElementById('software-users-grid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">No software users found.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((u) => {
+        const gymName = getGymNameForUser(u);
+        const joinDate = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '-';
+        const statusBadge = u.status === 'active'
+          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+          : 'bg-amber-50 text-amber-700 border-amber-200';
+
+        return `
+          <button type="button" data-user-email="${escapeHtml(u.email)}"
+                  class="user-rect-card w-full text-left rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 hover:shadow-md">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="truncate text-base font-bold text-slate-900">${escapeHtml(gymName)}</h3>
+              <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusBadge}">${escapeHtml(u.plan || u.status || 'Pending')}</span>
+            </div>
+            <div class="mt-3 space-y-1 text-xs text-slate-600">
+              <p><strong class="text-slate-800">Phone:</strong> ${escapeHtml(u.phone || '-')}</p>
+              <p class="truncate"><strong class="text-slate-800">Email:</strong> ${escapeHtml(u.email || '-')}</p>
+              <p><strong class="text-slate-800">Joined:</strong> ${escapeHtml(joinDate)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.user-rect-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const email = card.getAttribute('data-user-email');
+          const user = allUsers.find(x => x.email === email);
+          if (user) openUserDetailModal(user);
+        });
+      });
     }
 
-    databaseReady = true;
-    document.getElementById("saveStatus").textContent =
-      "Your little surprise is ready 💗";
+    function renderTransactions(query = '') {
+      const q = query.trim().toLowerCase();
+      const filtered = allInvoices.filter((inv) => {
+        if (!q) return true;
+        const invNo = String(inv.invoiceNo || '').toLowerCase();
+        const name = String(inv.customerName || '').toLowerCase();
+        const phone = String(inv.customerPhone || '').toLowerCase();
+        const email = String(inv.customerEmail || '').toLowerCase();
+        const gymName = String(inv.gymName || getGymNameByEmail(inv.customerEmail) || '').toLowerCase();
+        const txnId = String(inv.paymentId || '').toLowerCase();
+        const reqId = String(inv.requestId || '').toLowerCase();
+        return invNo.includes(q) || name.includes(q) || phone.includes(q) || email.includes(q) || gymName.includes(q) || txnId.includes(q) || reqId.includes(q);
+      });
 
-  } catch (error) {
-    console.error(error);
-    applyNameAndLockState("Sanaviya", false);
-    document.getElementById("saveStatus").textContent =
-      "Database connection issue. Please check Firebase rules.";
-  } finally {
-    showPage("home");
-  }
-}
+      document.getElementById('transactions-count-badge').textContent = `${filtered.length} Transaction(s)`;
+      const tbody = document.getElementById('transactions-table-body');
 
-initializeVisitor();
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-slate-500">No subscription transactions found.</td></tr>`;
+        return;
+      }
 
+      tbody.innerHTML = filtered.map((inv, idx) => {
+        const dt = parseInvoiceDate(inv);
+        const dateStr = inv.date || (dt ? dt.toLocaleDateString('en-IN') : '-');
+        const timeStr = inv.time || (dt ? dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-');
+        const amt = Number(inv.totalPayable || inv.amount || 0);
+        const statusCls = inv.status === 'Cancelled' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700';
 
-// ==================================
-// FIREBASE EVENT LOGGING
-// ==================================
+        return `
+          <tr data-tx-idx="${idx}" class="tx-row cursor-pointer transition hover:bg-blue-50">
+            <td class="py-2.5 pr-4">${idx + 1}</td>
+            <td class="py-2.5 pr-4 font-semibold text-blue-600 underline">#${escapeHtml(inv.invoiceNo || '-')}</td>
+            <td class="py-2.5 pr-4 text-slate-700">${escapeHtml(dateStr)}</td>
+            <td class="py-2.5 pr-4 text-slate-500">${escapeHtml(timeStr)}</td>
+            <td class="py-2.5 pr-4 font-semibold text-slate-900">₹${amt.toLocaleString('en-IN')}</td>
+            <td class="py-2.5 text-right">
+              <span class="rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls}">${escapeHtml(inv.status || 'Paid')}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
 
-async function logEvent(eventName, extra = {}) {
-  const eventRef = push(
-    ref(db, "birthdayResponses/visitors/" + visitorId + "/events")
-  );
-
-  await set(eventRef, {
-    event: eventName,
-    timestamp: nowISO(),
-    ...extra
-  });
-}
-
-
-// ==================================
-// COUNTDOWN
-// ==================================
-
-function updateCountdown() {
-  const remaining = target - Date.now();
-  const lockedMessage = document.getElementById("lockedMessage");
-  const visitBtn = document.getElementById("visitBtn");
-
-  if (remaining <= 0) {
-    document.getElementById("days").textContent = "00";
-    document.getElementById("hours").textContent = "00";
-    document.getElementById("minutes").textContent = "00";
-    document.getElementById("seconds").textContent = "00";
-
-    document.querySelector(".birthday-note").textContent =
-      "Happy Birthday! It's your special day! 🎂";
-
-    if (isLocked) {
-      lockedMessage.textContent =
-        `Hey ${currentSavedName}, the timer has ended! Your surprise is ready 🎀`;
-      visitBtn.classList.remove("hidden");
+      tbody.querySelectorAll('.tx-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const inv = filtered[Number(row.getAttribute('data-tx-idx'))];
+          if (inv) openInvoiceModal(inv);
+        });
+      });
     }
 
-    return;
-  }
-
-  const days = Math.floor(remaining / 86400000);
-  const hours = Math.floor((remaining % 86400000) / 3600000);
-  const minutes = Math.floor((remaining % 3600000) / 60000);
-  const seconds = Math.floor((remaining % 60000) / 1000);
-
-  document.getElementById("days").textContent = String(days).padStart(2, "0");
-  document.getElementById("hours").textContent = String(hours).padStart(2, "0");
-  document.getElementById("minutes").textContent = String(minutes).padStart(2, "0");
-  document.getElementById("seconds").textContent = String(seconds).padStart(2, "0");
-
-  if (isLocked) {
-    lockedMessage.textContent =
-      `Hey ${currentSavedName}, visit this page after the timer ends! 💗`;
-    visitBtn.classList.add("hidden");
-  }
-}
-
-updateCountdown();
-setInterval(updateCountdown, 1000);
-
-
-// ==================================
-// CONSOLE TEST HELPER
-// ==================================
-
-window.end = () => {
-  target = Date.now() - 1000;
-  applyNameAndLockState(currentSavedName, true);
-  showPage("home");
-};
-
-
-// ==================================
-// VISIT BUTTON REDIRECT
-// ==================================
-
-document.getElementById("visitBtn").addEventListener("click", () => {
-  window.location.href = REDIRECT_URL;
-});
-
-
-// ==================================
-// YES BUTTON
-// ==================================
-
-document.getElementById("yesStart").addEventListener("click", async () => {
-  if (isLocked) return;
-
-  questionStartedAt = Date.now();
-  showPage("questionPage");
-
-  try {
-    await logEvent("yes_clicked");
-  } catch (error) {
-    console.error("Could not record YES:", error);
-  }
-
-  startTyping();
-});
-
-
-// ==================================
-// NO BUTTON
-// ==================================
-
-document.getElementById("noStart").addEventListener("click", async () => {
-  if (isLocked) return;
-
-  showPage("sadPage");
-
-  try {
-    await logEvent("no_clicked");
-  } catch (error) {
-    console.error("Could not record NO:", error);
-  }
-});
-
-
-// ==================================
-// TRY AGAIN
-// ==================================
-
-document.getElementById("tryAgain").addEventListener("click", async () => {
-  if (isLocked) return;
-
-  questionStartedAt = Date.now();
-
-  try {
-    await logEvent("yes_after_no");
-  } catch (error) {
-    console.error(error);
-  }
-
-  showPage("questionPage");
-  startTyping();
-});
-
-
-// ==================================
-// TYPING ANIMATION
-// ==================================
-
-const question = "Before we begin... what should I call you?";
-let typingTimer;
-
-function startTyping() {
-  clearInterval(typingTimer);
-
-  const typed = document.getElementById("typed");
-  const choices = document.getElementById("choices");
-
-  typed.textContent = "";
-  choices.classList.remove("visible");
-
-  document.querySelectorAll(".choice").forEach(button => {
-    button.classList.remove("selected");
-  });
-
-  selectedName = "";
-
-  const submit = document.getElementById("submit");
-  submit.disabled = true;
-  submit.classList.remove("visible");
-  submit.textContent = "Submit my answer 💗";
-
-  document.getElementById("questionStatus").textContent = "";
-
-  let index = 0;
-
-  typingTimer = setInterval(() => {
-    typed.textContent = question.slice(0, index + 1);
-    index++;
-
-    if (index >= question.length) {
-      clearInterval(typingTimer);
-      setTimeout(() => {
-        choices.classList.add("visible");
-      }, 400);
+    async function refreshUserMemberCount(emailKey, user) {
+      let count = 0;
+      try {
+        const custData = await fetchFirebaseNode(`customers/${emailKey}`).catch(() => null);
+        if (custData && typeof custData === 'object') {
+          count = Array.isArray(custData) ? custData.filter(Boolean).length : Object.keys(custData).length;
+        }
+      } catch (_) {}
+      if (!count && user.customers) {
+        count = Array.isArray(user.customers) ? user.customers.length : Object.keys(user.customers).length;
+      }
+      if (!count && user.totalMembers) {
+        count = Number(user.totalMembers || 0);
+      }
+      document.getElementById('ud-total-members').textContent = String(count);
     }
-  }, 65);
-}
 
+    function renderTempPasswordState(user) {
+      const box = document.getElementById('um-temp-pass-box');
+      const valEl = document.getElementById('um-temp-pass-val');
+      const expEl = document.getElementById('um-temp-pass-expiry');
+      if (user && user.tempPassword && user.tempPasswordExpiresAt) {
+        const isExpired = Date.now() > Number(user.tempPasswordExpiresAt);
+        box.classList.remove('hidden');
+        valEl.textContent = user.tempPassword;
+        const expDateStr = new Date(Number(user.tempPasswordExpiresAt)).toLocaleString('en-IN');
+        expEl.textContent = isExpired
+          ? `Expired on ${expDateStr} — generate a new one.`
+          : `Active until ${expDateStr} (24 hours). User's own password also works.`;
+        expEl.className = `mt-2 text-xs font-medium ${isExpired ? 'text-rose-600' : 'text-emerald-700'}`;
+      } else {
+        box.classList.add('hidden');
+      }
+    }
 
-// ==================================
-// NAME SELECTION
-// ==================================
+    async function openUserDetailModal(user) {
+      currentUser = user;
+      const emailKey = (user.email || '').trim().toLowerCase().replace(/[.#$[\]]/g, '_');
+      currentUserEmailKey = emailKey;
+      document.getElementById('ud-manage-panel').classList.add('hidden');
 
-document.querySelectorAll(".choice").forEach(button => {
-  button.addEventListener("click", () => {
-    if (isLocked) return;
+      const gymName = getGymNameForUser(user);
+      const logo = user.gymDetails?.gymLogo || user.customise?.logo || '';
+      const address = user.customise?.gymAddress || user.city || 'Not provided';
 
-    selectedName = button.dataset.name;
+      document.getElementById('ud-logo-wrap').innerHTML = logo
+        ? `<img src="${escapeHtml(logo)}" alt="Logo" class="h-12 w-12 rounded-xl border border-slate-200 object-cover" />`
+        : `<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-lg font-bold text-blue-700">${escapeHtml(gymName.charAt(0).toUpperCase())}</div>`;
 
-    document.querySelectorAll(".choice").forEach(item => {
-      item.classList.remove("selected");
+      document.getElementById('ud-gym-name').textContent = gymName;
+      document.getElementById('ud-owner-sub').textContent = `Owner: ${user.name || '-'}`;
+      document.getElementById('ud-plan').textContent = `${user.plan || 'None'} (${user.cycle || 'Monthly'})`;
+      document.getElementById('ud-expiry').textContent = user.expiryDate ? `Expires: ${user.expiryDate}` : 'No active expiry';
+      document.getElementById('ud-phone').textContent = user.phone || '-';
+      document.getElementById('ud-email').textContent = user.email || '-';
+      document.getElementById('ud-address').textContent = address;
+      document.getElementById('ud-pin').textContent = `Pin: ${user.pincode || '-'}`;
+
+      renderTempPasswordState(user);
+
+      document.getElementById('ud-total-members').textContent = '...';
+      await refreshUserMemberCount(emailKey, user);
+
+      // Load User's Tickets
+      const tRaw = allTicketsObj[emailKey] || {};
+      currentUserTickets = Object.values(tRaw).reverse();
+      renderUserSupportTickets();
+
+      // Filter user's invoices (clickable to open exact invoice)
+      currentUserInvoices = allInvoices.filter(inv => (inv.customerEmail || '').toLowerCase() === (user.email || '').toLowerCase());
+      const invBody = document.getElementById('ud-invoices-body');
+      invBody.innerHTML = currentUserInvoices.length
+        ? currentUserInvoices.map((inv, idx) => `
+            <tr data-inv-idx="${idx}" class="inv-row cursor-pointer transition hover:bg-blue-50">
+              <td class="px-3.5 py-2.5">${idx + 1}</td>
+              <td class="px-3.5 py-2.5 font-semibold text-blue-600 underline">#${escapeHtml(inv.invoiceNo)}</td>
+              <td class="px-3.5 py-2.5">${escapeHtml(inv.planName)}</td>
+              <td class="px-3.5 py-2.5">${escapeHtml(inv.cycle || 'Monthly')}</td>
+              <td class="px-3.5 py-2.5 font-semibold">₹${Number(inv.totalPayable || 0).toLocaleString('en-IN')}</td>
+              <td class="px-3.5 py-2.5">${escapeHtml(inv.date || '-')}</td>
+              <td class="px-3.5 py-2.5"><span class="rounded-full px-2 py-0.5 text-xs font-semibold ${inv.status === 'Cancelled' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${escapeHtml(inv.status || 'Paid')}</span></td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="7" class="px-3.5 py-4 text-center text-slate-500">No invoices found for this user.</td></tr>`;
+
+      invBody.querySelectorAll('.inv-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const inv = currentUserInvoices[Number(row.getAttribute('data-inv-idx'))];
+          if (inv) openInvoiceModal(inv);
+        });
+      });
+
+      document.getElementById('user-detail-modal').classList.remove('hidden');
+      document.getElementById('user-detail-modal').classList.add('flex');
+    }
+
+    document.getElementById('close-user-modal').addEventListener('click', () => {
+      document.getElementById('user-detail-modal').classList.add('hidden');
+      document.getElementById('user-detail-modal').classList.remove('flex');
     });
 
-    button.classList.add("selected");
-
-    const submit = document.getElementById("submit");
-    submit.disabled = false;
-    submit.classList.add("visible");
-  });
-});
-
-
-// ==================================
-// SUBMIT ANSWER TO FIREBASE
-// ==================================
-
-document.getElementById("submit").addEventListener("click", async () => {
-  if (!selectedName || saving || isLocked) return;
-
-  if (!databaseReady) {
-    document.getElementById("questionStatus").textContent =
-      "Please wait for the database connection and try again.";
-    return;
-  }
-
-  saving = true;
-
-  const submit = document.getElementById("submit");
-  submit.disabled = true;
-  submit.textContent = "Saving your answer... 💗";
-
-  const submittedAt = nowISO();
-  const elapsedMs = questionStartedAt
-    ? Math.max(0, Date.now() - questionStartedAt)
-    : null;
-
-  try {
-    await update(visitorRef, {
-      firstAnswer: selectedName,
-      firstSubmittedAt: submittedAt,
-      firstElapsedMs: elapsedMs,
-      currentName: selectedName,
-      locked: true,
-      totalSubmissions: 1
+    // Manage Account Toggle & Subtabs
+    document.getElementById('ud-open-manage-btn').addEventListener('click', () => {
+      document.getElementById('ud-manage-panel').classList.toggle('hidden');
     });
 
-    applyNameAndLockState(selectedName, true);
-    document.getElementById("finalName").textContent = selectedName;
-
-    await logEvent("answer_submitted", {
-      selectedName: selectedName,
-      elapsedMs: elapsedMs
+    document.querySelectorAll('.manage-subtab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-mtab');
+        document.querySelectorAll('.manage-subtab').forEach((b) => {
+          b.classList.remove('bg-blue-600', 'text-white');
+          b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+        });
+        btn.classList.add('bg-blue-600', 'text-white');
+        btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
+        document.querySelectorAll('.manage-subpanel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById('mtab-' + target).classList.remove('hidden');
+      });
     });
 
-    showPage("successPage");
+    // Open WhatsApp in Manage Account
+    document.getElementById('um-open-whatsapp-btn').addEventListener('click', () => {
+      const rawPhone = String(currentUser?.phone || '').replace(/\D/g, '');
+      if (!rawPhone) {
+        showToast('No phone number available for this user.');
+        return;
+      }
+      const waPhone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
+      window.open(`https://wa.me/${waPhone}`, '_blank', 'noopener');
+    });
 
-  } catch (error) {
-    console.error("Firebase error:", error);
+    // Manage 1: Send Direct Notification
+    document.getElementById('um-send-notif-btn').addEventListener('click', async () => {
+      const title = document.getElementById('um-notif-title').value.trim() || 'Admin Message';
+      const message = document.getElementById('um-notif-msg').value.trim();
+      if (!message || !currentUserEmailKey) { showToast('Enter a message.'); return; }
+      const notifId = 'UNOTIF-' + Date.now();
+      try {
+        const res = await fetch(`${DB_URL}/aryanta_gym/user_notifications/${currentUserEmailKey}/${notifId}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notifId, title, message, date: new Date().toLocaleDateString('en-IN'), createdAt: Date.now() })
+        });
+        if (!res.ok) throw new Error('Failed to send');
+        document.getElementById('um-notif-title').value = '';
+        document.getElementById('um-notif-msg').value = '';
+        showToast('Notification sent to user!');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    });
 
-    document.getElementById("questionStatus").textContent =
-      "Couldn't save your answer. Please try again.";
+    // Manage 2: Generate 8-Digit Temporary Password (24hr expiry)
+    document.getElementById('um-gen-temp-pass-btn').addEventListener('click', async () => {
+      if (!currentUserEmailKey) return;
+      const tempPassword = String(Math.floor(10000000 + Math.random() * 90000000));
+      const nowMs = Date.now();
+      const tempPasswordExpiresAt = nowMs + 24 * 60 * 60 * 1000;
+      try {
+        const res = await fetch(`${DB_URL}/aryanta_gym/users/${currentUserEmailKey}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tempPassword,
+            tempPasswordCreatedAt: nowMs,
+            tempPasswordExpiresAt
+          })
+        });
+        if (!res.ok) throw new Error('Failed to save temporary password');
+        currentUser.tempPassword = tempPassword;
+        currentUser.tempPasswordCreatedAt = nowMs;
+        currentUser.tempPasswordExpiresAt = tempPasswordExpiresAt;
+        renderTempPasswordState(currentUser);
+        showToast(`8-digit temporary password created: ${tempPassword}`);
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    });
 
-    submit.disabled = false;
-    submit.textContent = "Try again 💗";
-  } finally {
-    saving = false;
-  }
-});
+    document.getElementById('um-copy-temp-pass-btn').addEventListener('click', async () => {
+      const code = document.getElementById('um-temp-pass-val').textContent.trim();
+      if (!code || code === '--------') return;
+      try {
+        await navigator.clipboard.writeText(code);
+        showToast('Temporary password copied!');
+      } catch (_) {
+        showToast('Temporary password: ' + code);
+      }
+    });
 
+    // Manage 3: Give Free Plan
+    document.getElementById('fp-save-btn').addEventListener('click', async () => {
+      const plan = document.getElementById('fp-plan').value;
+      const days = Number(document.getElementById('fp-days').value || 30);
+      if (!currentUserEmailKey || days < 1) return;
 
-// ==================================
-// BACK TO COUNTDOWN
-// ==================================
+      const expiryTimestamp = Date.now() + days * 24 * 60 * 60 * 1000;
+      const expiryDate = new Date(expiryTimestamp).toLocaleDateString('en-IN');
 
-document.getElementById("backHome").addEventListener("click", () => {
-  showPage("home");
-});
+      try {
+        const res = await fetch(`${DB_URL}/aryanta_gym/users/${currentUserEmailKey}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            plan,
+            price: 0,
+            cycle: `Free (${days} Days)`,
+            expiryDate,
+            expiryTimestamp,
+            status: 'active',
+            activatedAt: new Date().toISOString()
+          })
+        });
+        if (!res.ok) throw new Error('Update failed');
+        document.getElementById('ud-plan').textContent = `${plan} (Free ${days} Days)`;
+        document.getElementById('ud-expiry').textContent = `Expires: ${expiryDate}`;
+        showToast(`Granted ${plan} for ${days} days!`);
+        loadAllData();
+      } catch (err) {
+        showToast('Error granting plan: ' + err.message);
+      }
+    });
 
+    // Manage 4: User Support Tickets
+    document.querySelectorAll('.st-filter').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTicketFilter = btn.getAttribute('data-st');
+        document.querySelectorAll('.st-filter').forEach((b) => {
+          b.classList.remove('bg-blue-600', 'text-white');
+          b.classList.add('text-slate-600');
+        });
+        btn.classList.add('bg-blue-600', 'text-white');
+        btn.classList.remove('text-slate-600');
+        renderUserSupportTickets();
+      });
+    });
 
-// ==================================
-// FLOATING HEARTS AND FLOWERS
-// ==================================
+    function renderUserSupportTickets() {
+      const list = currentUserTickets.filter(t => (t.status || 'active') === currentTicketFilter);
+      const wrap = document.getElementById('um-tickets-list');
+      wrap.innerHTML = list.length
+        ? list.map((t) => `
+            <button type="button" data-tkt-id="${escapeHtml(t.ticketId)}"
+                    class="um-tkt-btn w-full text-left rounded-xl border border-slate-200 bg-white p-3 hover:border-blue-400">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-blue-700">${escapeHtml(t.ticketId)} — ${escapeHtml(t.subject)}</span>
+                <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${t.status === 'closed' ? 'bg-slate-100 text-slate-600' : 'bg-blue-100 text-blue-700'}">${escapeHtml(t.status || 'active')}</span>
+              </div>
+            </button>
+          `).join('')
+        : `<p class="text-xs text-slate-500">No ${currentTicketFilter} tickets.</p>`;
 
-const particleContainer = document.getElementById("particles");
-const symbols = ["♡", "♥", "✿", "✧", "🌸", "💕"];
+      wrap.querySelectorAll('.um-tkt-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          const t = currentUserTickets.find(x => x.ticketId === b.getAttribute('data-tkt-id'));
+          if (t) openTicketDetailModal(currentUserEmailKey, t);
+        });
+      });
+    }
 
-for (let i = 0; i < 28; i++) {
-  const particle = document.createElement("span");
+    // Invoice / Transaction Viewer Modal
+    function openInvoiceModal(bill) {
+      const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === (bill.customerEmail || '').toLowerCase()) || currentUser;
+      const dt = parseInvoiceDate(bill);
+      const dateStr = bill.date || (dt ? dt.toLocaleDateString('en-IN') : '-');
+      const timeStr = bill.time || (dt ? dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-');
+      const gymName = bill.gymName || (matchedUser ? getGymNameForUser(matchedUser) : '-');
+      const subText = `${bill.planName || '-'} (${bill.cycle || 'Monthly'})`;
+      const totalAmt = Number(bill.totalPayable || bill.amount || 0);
 
-  particle.className = "particle";
-  particle.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-  particle.style.left = Math.random() * 100 + "%";
-  particle.style.fontSize = (12 + Math.random() * 17) + "px";
-  particle.style.color = "#e68bb4";
-  particle.style.animationDuration = (9 + Math.random() * 13) + "s";
-  particle.style.animationDelay = (Math.random() * 15) + "s";
+      document.getElementById('iv-no').textContent = bill.invoiceNo || '-';
+      document.getElementById('iv-date').textContent = dateStr;
+      document.getElementById('iv-time').textContent = timeStr;
+      document.getElementById('iv-status').textContent = bill.status || 'Paid';
+      document.getElementById('iv-name').textContent = bill.customerName || matchedUser?.name || '-';
+      document.getElementById('iv-phone').textContent = bill.customerPhone || matchedUser?.phone || '-';
+      document.getElementById('iv-gym').textContent = gymName;
+      document.getElementById('iv-email').textContent = bill.customerEmail || matchedUser?.email || '-';
+      document.getElementById('iv-sub').textContent = subText;
+      document.getElementById('iv-amount').textContent = '₹' + totalAmt.toLocaleString('en-IN');
 
-  particleContainer.appendChild(particle);
-}
+      if (bill.paymentId || bill.requestId) {
+        document.getElementById('iv-rzp-meta').classList.remove('hidden');
+        document.getElementById('iv-txn').textContent = bill.paymentId || 'N/A';
+        document.getElementById('iv-req').textContent = bill.requestId || 'N/A';
+      } else {
+        document.getElementById('iv-rzp-meta').classList.add('hidden');
+      }
 
-</script>
+      let rows = `<tr><td class="border border-slate-200 px-3 py-2">1</td><td class="border border-slate-200 px-3 py-2">${escapeHtml(bill.planName || 'Subscription')} (${escapeHtml(bill.cycle || 'Monthly')})</td><td class="border border-slate-200 px-3 py-2 text-right">Rs ${bill.planPrice || totalAmt}</td></tr>`;
+      let sr = 2;
+      if (!bill.isRenewal && !bill.isStorage && bill.freeMonths) {
+        rows += `<tr><td class="border border-slate-200 px-3 py-2">${sr++}</td><td class="border border-slate-200 px-3 py-2">New User Free Offer (${bill.freeMonths} Months Free)</td><td class="border border-slate-200 px-3 py-2 text-right text-emerald-600">- Rs ${bill.planPrice}</td></tr>`;
+        rows += `<tr><td class="border border-slate-200 px-3 py-2">${sr++}</td><td class="border border-slate-200 px-3 py-2">One-Time Registration Charge</td><td class="border border-slate-200 px-3 py-2 text-right">Rs 149</td></tr>`;
+      }
+      (bill.extras || []).forEach((item) => {
+        const amt = Number(item.computedAmount ?? item.amount ?? 0);
+        rows += `<tr><td class="border border-slate-200 px-3 py-2">${sr++}</td><td class="border border-slate-200 px-3 py-2">${escapeHtml(item.description)}</td><td class="border border-slate-200 px-3 py-2 text-right">${amt < 0 ? '- Rs ' + Math.abs(amt) : 'Rs ' + amt}</td></tr>`;
+      });
+      rows += `<tr class="bg-blue-50 font-bold"><td colspan="2" class="border border-slate-200 px-3 py-2">Total Payable</td><td class="border border-slate-200 px-3 py-2 text-right">Rs ${totalAmt}</td></tr>`;
 
+      document.getElementById('iv-table-body').innerHTML = rows;
+      document.getElementById('invoice-modal').classList.remove('hidden');
+      document.getElementById('invoice-modal').classList.add('flex');
+    }
+
+    document.getElementById('iv-print-btn').addEventListener('click', () => window.print());
+    document.getElementById('iv-close-btn').addEventListener('click', () => {
+      document.getElementById('invoice-modal').classList.add('hidden');
+      document.getElementById('invoice-modal').classList.remove('flex');
+    });
+
+    // Ticket Detail Modal (Reply, Download Doc, Allow More Docs, Mark Completed)
+    function openTicketDetailModal(emailKey, ticket) {
+      activeTicketContext = { emailKey, ticket };
+      document.getElementById('td-title').textContent = `${ticket.ticketId} — ${ticket.subject}`;
+      document.getElementById('td-meta').textContent = `User: ${emailKey.replace(/_/g, '.')} | Status: ${ticket.status || 'active'}`;
+      document.getElementById('td-details').textContent = ticket.details || '';
+      document.getElementById('td-reply-input').value = ticket.companyReply || '';
+      document.getElementById('td-allow-attach').checked = !!ticket.allowAttachment;
+
+      const attachBox = document.getElementById('td-attach-box');
+      if (ticket.attachmentData) {
+        const dl = document.getElementById('td-download-link');
+        dl.href = ticket.attachmentData;
+        dl.download = ticket.attachmentName || 'ticket_attachment';
+        attachBox.classList.remove('hidden');
+      } else {
+        attachBox.classList.add('hidden');
+      }
+
+      document.getElementById('ticket-detail-modal').classList.remove('hidden');
+      document.getElementById('ticket-detail-modal').classList.add('flex');
+    }
+
+    document.getElementById('td-close-btn').addEventListener('click', () => {
+      document.getElementById('ticket-detail-modal').classList.add('hidden');
+      document.getElementById('ticket-detail-modal').classList.remove('flex');
+    });
+
+    document.getElementById('td-send-reply-btn').addEventListener('click', async () => {
+      if (!activeTicketContext) return;
+      const { emailKey, ticket } = activeTicketContext;
+      const companyReply = document.getElementById('td-reply-input').value.trim();
+      const allowAttachment = document.getElementById('td-allow-attach').checked;
+      try {
+        await fetch(`${DB_URL}/aryanta_gym/tickets/${emailKey}/${ticket.ticketId}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ companyReply, allowAttachment })
+        });
+        showToast('Reply sent to customer!');
+        document.getElementById('ticket-detail-modal').classList.add('hidden');
+        document.getElementById('ticket-detail-modal').classList.remove('flex');
+        await loadAllData();
+        if (currentUser) renderUserSupportTickets();
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    });
+
+    document.getElementById('td-mark-complete-btn').addEventListener('click', async () => {
+      if (!activeTicketContext) return;
+      const { emailKey, ticket } = activeTicketContext;
+      try {
+        await fetch(`${DB_URL}/aryanta_gym/tickets/${emailKey}/${ticket.ticketId}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'closed' })
+        });
+        showToast('Ticket marked completed! Moved to Manage Account.');
+        document.getElementById('ticket-detail-modal').classList.add('hidden');
+        document.getElementById('ticket-detail-modal').classList.remove('flex');
+        await loadAllData();
+        if (currentUser) {
+          const tRaw = allTicketsObj[currentUserEmailKey] || {};
+          currentUserTickets = Object.values(tRaw).reverse();
+          renderUserSupportTickets();
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    });
+
+    // Leads, Excel & Active Tickets Table Rendering
+    function renderLeadsExcelAndTickets(query = '') {
+      const q = query.trim().toLowerCase();
+
+      // 1. Leads
+      const leadsEntries = Object.entries(allLeadsObj || {}).filter(([, l]) => {
+        if (!q) return true;
+        return String(l?.name || '').toLowerCase().includes(q) || String(l?.phone || '').toLowerCase().includes(q);
+      });
+      const leadsBody = document.getElementById('leads-table-body');
+      leadsBody.innerHTML = leadsEntries.length
+        ? leadsEntries.reverse().map(([key, l]) => `
+            <tr>
+              <td class="py-2.5 pr-4 font-medium text-slate-900">${escapeHtml(l.name)}</td>
+              <td class="py-2.5 pr-4 text-blue-600 font-medium">${escapeHtml(l.phone)}</td>
+              <td class="py-2.5 pr-4 text-slate-500">${l.createdAt ? new Date(l.createdAt).toLocaleString('en-IN') : '-'}</td>
+              <td class="py-2.5 text-right">
+                <button type="button" data-lead-key="${escapeHtml(key)}" class="complete-lead-btn rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                  Mark Complete
+                </button>
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="4" class="py-3 text-slate-500">No leads found.</td></tr>`;
+
+      leadsBody.querySelectorAll('.complete-lead-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const key = btn.getAttribute('data-lead-key');
+          await fetch(`${DB_URL}/aryanta_gym/get_in_touch/${key}.json`, { method: 'DELETE' });
+          delete allLeadsObj[key];
+          renderLeadsExcelAndTickets(document.getElementById('global-search').value);
+          showToast('Lead marked complete and deleted!');
+        });
+      });
+
+      // 2. Excel Imports
+      const excelEntries = Object.entries(allExcelObj || {}).filter(([, ex]) => {
+        if (!q) return true;
+        const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === (ex.email || '').toLowerCase());
+        const gymName = (matchedUser ? getGymNameForUser(matchedUser) : 'Gym').toLowerCase();
+        const phone = (matchedUser?.phone || '').toLowerCase();
+        return gymName.includes(q) || phone.includes(q) || String(ex.email || '').toLowerCase().includes(q);
+      });
+      const excelBody = document.getElementById('excel-table-body');
+      excelBody.innerHTML = excelEntries.length
+        ? excelEntries.map(([key, ex]) => {
+            const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === (ex.email || '').toLowerCase());
+            const gymName = matchedUser ? getGymNameForUser(matchedUser) : 'Gym';
+            const phone = matchedUser?.phone || '-';
+            return `
+              <tr>
+                <td class="py-2.5 pr-4 font-semibold text-slate-900">${escapeHtml(gymName)}</td>
+                <td class="py-2.5 pr-4">${escapeHtml(ex.email)}</td>
+                <td class="py-2.5 pr-4 text-blue-600">${escapeHtml(phone)}</td>
+                <td class="py-2.5 pr-4 text-xs text-slate-600">${escapeHtml(ex.fileName)}</td>
+                <td class="py-2.5 text-right space-x-2">
+                  ${ex.fileData ? `<a href="${escapeHtml(ex.fileData)}" download="${escapeHtml(ex.fileName || 'members.xlsx')}" class="rounded-lg border border-blue-600 px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50">Download</a>` : ''}
+                  <button type="button" data-excel-key="${escapeHtml(key)}" class="complete-excel-btn rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
+                    Completed
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('')
+        : `<tr><td colspan="5" class="py-3 text-slate-500">No Excel import requests yet.</td></tr>`;
+
+      excelBody.querySelectorAll('.complete-excel-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const key = btn.getAttribute('data-excel-key');
+          await fetch(`${DB_URL}/aryanta_gym/excel_imports/${key}.json`, { method: 'DELETE' });
+          delete allExcelObj[key];
+          renderLeadsExcelAndTickets(document.getElementById('global-search').value);
+          showToast('Excel request marked completed and deleted!');
+        });
+      });
+
+      // 3. Support Tickets (Only active/open tickets; closed tickets are hidden here and kept in Manage Account)
+      const flatTickets = [];
+      Object.entries(allTicketsObj || {}).forEach(([emailKey, tMap]) => {
+        if (!tMap || typeof tMap !== 'object') return;
+        Object.values(tMap).forEach((t) => {
+          if (t && t.ticketId && (t.status || 'active') !== 'closed') {
+            if (!q) {
+              flatTickets.push({ emailKey, ticket: t });
+            } else {
+              const emailStr = emailKey.replace(/_/g, '.').toLowerCase();
+              const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === emailStr);
+              const gymName = (matchedUser ? getGymNameForUser(matchedUser) : '').toLowerCase();
+              const phone = (matchedUser?.phone || '').toLowerCase();
+              if (
+                String(t.ticketId).toLowerCase().includes(q) ||
+                String(t.subject || '').toLowerCase().includes(q) ||
+                emailStr.includes(q) ||
+                gymName.includes(q) ||
+                phone.includes(q)
+              ) {
+                flatTickets.push({ emailKey, ticket: t });
+              }
+            }
+          }
+        });
+      });
+
+      const tktBody = document.getElementById('all-tickets-table-body');
+      tktBody.innerHTML = flatTickets.length
+        ? flatTickets.reverse().map((item, idx) => `
+            <tr>
+              <td class="py-2.5 pr-4 font-semibold text-blue-700">${escapeHtml(item.ticket.ticketId)}</td>
+              <td class="py-2.5 pr-4 text-xs">${escapeHtml(item.emailKey.replace(/_/g, '.'))}</td>
+              <td class="py-2.5 pr-4">${escapeHtml(item.ticket.subject)}</td>
+              <td class="py-2.5 pr-4"><span class="rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700">${escapeHtml(item.ticket.status || 'active')}</span></td>
+              <td class="py-2.5 text-right">
+                <button type="button" data-ft-idx="${idx}" class="open-ft-btn rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700">
+                  Open
+                </button>
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" class="py-3 text-slate-500">No active support tickets found.</td></tr>`;
+
+      tktBody.querySelectorAll('.open-ft-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const item = flatTickets[Number(btn.getAttribute('data-ft-idx'))];
+          if (item) openTicketDetailModal(item.emailKey, item.ticket);
+        });
+      });
+    }
+
+    document.getElementById('admin-notif-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = document.getElementById('n-title').value.trim();
+      const message = document.getElementById('n-msg').value.trim();
+      if (!title || !message) return;
+      const notifId = 'NOTIF-' + Date.now();
+      try {
+        const res = await fetch(`${DB_URL}/aryanta_gym/notifications/${notifId}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            notifId,
+            title,
+            subject: title,
+            message,
+            showPopup: true,
+            date: new Date().toLocaleDateString('en-IN'),
+            createdAt: Date.now()
+          })
+        });
+        if (!res.ok) throw new Error('Firebase write failed');
+        e.target.reset();
+        showToast('Popup notification sent to all gyms!');
+      } catch (err) {
+        showToast('Error sending notification: ' + err.message);
+      }
+    });
+
+    async function loadAllData() {
+      const banner = document.getElementById('db-status-banner');
+      banner.classList.add('hidden');
+      try {
+        const [usersRaw, invRaw, leadsRaw, excelRaw, ticketsRaw] = await Promise.all([
+          fetchFirebaseNode('users').catch(() => ({})),
+          fetchFirebaseNode('invoices').catch(() => ({})),
+          fetchFirebaseNode('get_in_touch').catch(() => ({})),
+          fetchFirebaseNode('excel_imports').catch(() => ({})),
+          fetchFirebaseNode('tickets').catch(() => ({}))
+        ]);
+
+        allUsers = usersRaw ? Object.values(usersRaw).filter(Boolean) : [];
+        allInvoices = invRaw ? Object.values(invRaw).filter(Boolean).reverse() : [];
+        allLeadsObj = leadsRaw || {};
+        allExcelObj = excelRaw || {};
+        allTicketsObj = ticketsRaw || {};
+
+        const q = document.getElementById('global-search').value;
+        updateDashboard();
+        renderSoftwareUsers(q);
+        renderTransactions(q);
+        renderLeadsExcelAndTickets(q);
+      } catch (err) {
+        banner.textContent = 'Could not connect to Firebase Realtime Database: ' + err.message;
+        banner.classList.remove('hidden');
+      }
+    }
+
+    filterMonth.addEventListener('change', updateDashboard);
+    filterYear.addEventListener('change', updateDashboard);
+    document.getElementById('global-search').addEventListener('input', (e) => {
+      const q = e.target.value;
+      renderSoftwareUsers(q);
+      renderTransactions(q);
+      renderLeadsExcelAndTickets(q);
+    });
+    document.getElementById('refresh-db-btn').addEventListener('click', loadAllData);
+
+    if (window.lucide) lucide.createIcons();
+    loadAllData();
+  </script>
 </body>
 </html>
