@@ -1,1411 +1,873 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aryanta Admin — Software &amp; Earnings Dashboard</title>
+  <title>Aryanta Gym Software — Smart Gym Management</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body { font-family: 'Inter', system-ui, sans-serif; }
-    @media print {
-      body * { visibility: hidden; }
-      #invoice-print-area, #invoice-print-area * { visibility: visible; }
-      #invoice-print-area { position: fixed; left: 0; top: 0; width: 100%; background: #fff; padding: 20px; }
-      .no-print { display: none !important; }
-    }
   </style>
-</head>
-<body class="bg-slate-50 text-slate-900 antialiased">
+<!-- Code injected by Five-server -->
+  <script async data-id="five-server" data-file="c:\Users\User\Desktop\New folder (3)\admin.html" type="application/javascript" src="/fiveserver.js"></script>
+  </head>
+<body class="bg-white text-slate-900 antialiased overflow-x-hidden selection:bg-blue-600 selection:text-white">
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2.5 rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-xl">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden items-center gap-3 rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 shadow-xl">
     <i data-lucide="check-circle-2" class="h-5 w-5 text-blue-600 shrink-0"></i>
-    <span id="toast-msg">Updated.</span>
+    <span id="toast-message">Saved successfully.</span>
   </div>
 
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-      <div class="flex items-center gap-3">
-        <button id="mobile-sidebar-btn" type="button" aria-label="Toggle Menu"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-100 lg:hidden">
+  <!-- Navigation -->
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-2.5 text-sm sm:text-base font-extrabold tracking-tight text-slate-900">
+        <img src="https://aryanta.in/image_1778688021380.jpg"
+             alt="Aryanta Official Logo"
+             class="h-9 w-9 sm:h-10 sm:w-10 rounded-lg border border-slate-200 object-cover shrink-0" />
+        <span>ARYANTA <span class="text-blue-600">GYM SOFTWARE</span></span>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
+        <a href="#features" class="transition hover:text-blue-600">Features</a>
+        <a href="#why-us" class="transition hover:text-blue-600">Why Us</a>
+        <a href="#how-it-works" class="transition hover:text-blue-600">How It Works</a>
+        <a href="#pricing" class="transition hover:text-blue-600">Pricing</a>
+        <a href="#connected-gyms" class="transition hover:text-blue-600">Connected Gyms</a>
+        <a href="#faq" class="transition hover:text-blue-600">FAQ</a>
+        <a href="#contact" class="transition hover:text-blue-600">Support</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+           class="hidden rounded-xl bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 sm:inline-flex">
+          Join Now
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle Menu"
+                class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-100 lg:hidden">
           <i data-lucide="menu" class="h-5 w-5"></i>
         </button>
-        <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo"
-             class="h-10 w-10 rounded-lg border border-slate-200 object-cover" />
-        <div>
-          <div class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
-            ARYANTA <span class="text-blue-600">ADMIN</span>
-          </div>
-          <div class="text-[11px] font-medium text-slate-500">Gym Software Control Panel</div>
-        </div>
       </div>
+    </div>
 
-      <!-- Search Bar -->
-      <div class="relative w-full sm:max-w-md order-3 sm:order-2">
-        <i data-lucide="search" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"></i>
-        <input id="global-search" type="text"
-               placeholder="Search invoice no, gym name, phone, email..."
-               class="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none" />
-      </div>
-
-      <div class="flex items-center gap-2 order-2 sm:order-3">
-        <button id="refresh-db-btn" type="button"
-                class="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
-          <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
-          Refresh DB
-        </button>
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white px-4 py-4 lg:hidden">
+      <div class="flex flex-col space-y-1.5 text-sm font-medium text-slate-700">
+        <a href="#features" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600">Features</a>
+        <a href="#why-us" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600">Why Us</a>
+        <a href="#how-it-works" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600">How It Works</a>
+        <a href="#pricing" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600">Pricing</a>
+        <a href="#connected-gyms" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600">Connected Gyms</a>
+        <a href="#faq" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600">FAQ</a>
+        <a href="#contact" class="mobile-nav-link rounded-lg px-3 py-2.5 hover:bg-blue-50 hover:text-blue-600">Support</a>
+        <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+           class="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 font-semibold text-white hover:bg-blue-700">
+          Join Now
+        </a>
       </div>
     </div>
   </header>
 
-  <div class="mx-auto flex max-w-7xl flex-col lg:flex-row min-h-[calc(100vh-68px)]">
-    <!-- Sidebar (Fixed / Sticky on desktop so it does not move on scroll) -->
-    <aside id="admin-sidebar" class="hidden w-full border-b border-slate-200 bg-white p-4 lg:block lg:w-60 lg:border-b-0 lg:border-r lg:sticky lg:top-[65px] lg:h-[calc(100vh-65px)] lg:overflow-y-auto shrink-0">
-      <nav class="flex flex-row flex-wrap gap-1.5 lg:flex-col">
-        <button type="button" data-tab="dashboard"
-                class="nav-tab flex items-center gap-2.5 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition">
-          <i data-lucide="layout-dashboard" class="h-4 w-4"></i>
-          Dashboard
-        </button>
-        <button type="button" data-tab="software"
-                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
-          <i data-lucide="dumbbell" class="h-4 w-4"></i>
-          Software Users
-        </button>
-        <button type="button" data-tab="transactions"
-                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
-          <i data-lucide="receipt" class="h-4 w-4"></i>
-          Transactions
-        </button>
-        <button type="button" data-tab="leads"
-                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
-          <i data-lucide="phone-call" class="h-4 w-4"></i>
-          Leads, Excel &amp; Tickets
-        </button>
-        <button type="button" data-tab="notifications"
-                class="nav-tab flex items-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-700">
-          <i data-lucide="bell" class="h-4 w-4"></i>
-          Send Notification
-        </button>
-      </nav>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 p-4 sm:p-6 lg:p-8">
-      <div id="db-status-banner" class="mb-5 hidden rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800"></div>
-
-      <!-- 1. Dashboard Tab -->
-      <section id="tab-dashboard" class="admin-panel space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
-            <p class="text-sm text-slate-500">Live software usage and monthly earnings from Firebase.</p>
+  <main id="top">
+    <!-- 1. Hero Section -->
+    <section class="border-b border-slate-200 bg-gradient-to-b from-blue-50/70 via-white to-white py-10 sm:py-20">
+      <div class="mx-auto grid max-w-7xl items-center gap-8 sm:gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div class="lg:col-span-6">
+          <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-bold tracking-wider text-blue-700 uppercase">
+            SMART GYM MANAGEMENT
           </div>
-
-          <div class="flex flex-wrap items-center gap-2.5">
-            <select id="filter-month" aria-label="Select Month"
-                    class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
-              <option value="0">January</option>
-              <option value="1">February</option>
-              <option value="2">March</option>
-              <option value="3">April</option>
-              <option value="4">May</option>
-              <option value="5">June</option>
-              <option value="6">July</option>
-              <option value="7">August</option>
-              <option value="8">September</option>
-              <option value="9">October</option>
-              <option value="10">November</option>
-              <option value="11">December</option>
-            </select>
-            <select id="filter-year" aria-label="Select Year"
-                    class="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-semibold text-slate-800 focus:border-blue-600 focus:outline-none">
-            </select>
+          <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl leading-tight">
+            Manage Your Gym. <span class="text-blue-600">Grow Your Business.</span>
+          </h1>
+          <p class="mt-3 text-base sm:text-lg font-semibold text-slate-800">
+            Everything Your Gym Needs in One Place.
+          </p>
+          <p class="mt-2.5 max-w-xl text-sm sm:text-base leading-relaxed text-slate-600">
+            Simplify memberships, track payments, manage attendance and grow your fitness business with our all-in-one gym management software.
+          </p>
+          <div class="mt-6 sm:mt-7 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
+            <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-semibold text-white shadow-md shadow-blue-600/20 transition hover:bg-blue-700">
+              Get Started Today
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </a>
+            <a href="#features"
+               class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-600">
+              Explore Features
+            </a>
           </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Software in Use</p>
-            <p id="kpi-total-software" class="mt-2 text-3xl font-extrabold text-slate-900">0</p>
-            <p id="kpi-active-sub" class="mt-1 text-xs font-medium text-blue-600">0 active subscriptions</p>
+        <div class="lg:col-span-6">
+          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-blue-900/5">
+            <img src="https://images.openai.com/static-rsc-4/yvfgTuuagnUPpLhVMST6CH8F8fJOtrFOG_MsmA7sC_HmxeVt3r_xI_guzdmp_1chhID_J8s-bjmLgkzJ3F5I2gPjSlVVPnxK9tnwK8vat_eDnwGHQRbKYvf0X5QXzeUAq9vZUumc0jJWf0SBUOd1fBaZWWSSjXE_mmh-tgoIQ_pQRKR_2VUo-BlHrBBHKjVR?purpose=fullsize"
+                 alt="Modern fitness gym managed with Smart Gym Management software"
+                 class="w-full max-w-full h-auto rounded-xl object-cover" />
           </div>
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p id="kpi-month-label" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Selected Month Earning</p>
-            <p id="kpi-month-earning" class="mt-2 text-3xl font-extrabold text-slate-900">₹0</p>
-            <p id="kpi-month-invoices" class="mt-1 text-xs font-medium text-slate-500">0 paid invoices</p>
-          </div>
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Last Month Earning</p>
-            <p id="kpi-prev-earning" class="mt-2 text-3xl font-extrabold text-slate-900">₹0</p>
-            <p id="kpi-prev-label" class="mt-1 text-xs font-medium text-slate-500">Previous month</p>
-          </div>
-          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Growth vs Last Month</p>
-            <p id="kpi-growth" class="mt-2 text-3xl font-extrabold text-emerald-600">0%</p>
-            <p class="mt-1 text-xs font-medium text-slate-500">Month-over-month</p>
-          </div>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm">
-          <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-base font-bold text-slate-900">Earnings Growth Report</h2>
-              <p class="text-xs text-slate-500">Monthly revenue trend for <span id="chart-year-label">2026</span></p>
-            </div>
-          </div>
-          <div class="relative h-72">
-            <canvas id="earningsChart"></canvas>
-          </div>
-        </div>
-      </section>
-
-      <!-- 2. Software Users Tab -->
-      <section id="tab-software" class="admin-panel hidden space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900">Software Users</h1>
-            <p class="text-sm text-slate-500">Click any gym card to view details, generate temporary password, grant free plans, or inspect invoices.</p>
-          </div>
-          <span id="users-count-badge" class="rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold text-blue-700">0 Users</span>
-        </div>
-
-        <div id="software-users-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"></div>
-      </section>
-
-      <!-- 3. Transactions Tab -->
-      <section id="tab-transactions" class="admin-panel hidden space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-2xl font-bold text-slate-900">Subscription Transactions</h1>
-            <p class="text-sm text-slate-500">All payments received from software subscriptions. Click any row to view full details.</p>
-          </div>
-          <span id="transactions-count-badge" class="rounded-full bg-blue-100 px-3.5 py-1 text-xs font-bold text-blue-700">0 Transactions</span>
-        </div>
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
-          <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
-              <tr>
-                <th class="py-2.5 pr-4">Sr No</th>
-                <th class="py-2.5 pr-4">Invoice</th>
-                <th class="py-2.5 pr-4">Date</th>
-                <th class="py-2.5 pr-4">Time</th>
-                <th class="py-2.5 pr-4">Amount</th>
-                <th class="py-2.5 text-right">Status</th>
-              </tr>
-            </thead>
-            <tbody id="transactions-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 4. Leads, Excel & Tickets Tab -->
-      <section id="tab-leads" class="admin-panel hidden space-y-6">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">Leads, Excel Imports &amp; Support Tickets</h1>
-          <p class="text-sm text-slate-500">Manage landing page leads, member Excel uploads, and active customer support tickets.</p>
-        </div>
-
-        <!-- Leads -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
-          <h2 class="mb-3 text-base font-bold text-slate-900">Get in Touch Leads</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
-              <tr><th class="py-2.5 pr-4">Name</th><th class="py-2.5 pr-4">Phone</th><th class="py-2.5 pr-4">Date</th><th class="py-2.5 text-right">Action</th></tr>
-            </thead>
-            <tbody id="leads-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-
-        <!-- Excel Imports -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
-          <h2 class="mb-3 text-base font-bold text-slate-900">Excel Member Upload Requests (24hr Queue)</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
-              <tr>
-                <th class="py-2.5 pr-4">Gym Name</th>
-                <th class="py-2.5 pr-4">Email</th>
-                <th class="py-2.5 pr-4">Phone</th>
-                <th class="py-2.5 pr-4">File</th>
-                <th class="py-2.5 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="excel-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-
-        <!-- Customer Support Tickets (Active only; closed tickets are visible inside Manage Account) -->
-        <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm overflow-x-auto">
-          <h2 class="mb-3 text-base font-bold text-slate-900">Active Customer Support Tickets (from index.html)</h2>
-          <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 text-xs uppercase text-slate-500">
-              <tr>
-                <th class="py-2.5 pr-4">Ticket ID</th>
-                <th class="py-2.5 pr-4">Gym / Email</th>
-                <th class="py-2.5 pr-4">Subject</th>
-                <th class="py-2.5 pr-4">Status</th>
-                <th class="py-2.5 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody id="all-tickets-table-body" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 5. Send Admin Notification Tab -->
-      <section id="tab-notifications" class="admin-panel hidden space-y-5">
-        <div>
-          <h1 class="text-2xl font-bold text-slate-900">Send Software Popup Notification</h1>
-          <p class="text-sm text-slate-500">Broadcast a subject and message as a popup notification to all gyms' software.</p>
-        </div>
-
-        <form id="admin-notif-form" class="max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-          <div>
-            <label for="n-title" class="block text-xs font-semibold text-slate-700">Subject</label>
-            <input id="n-title" type="text" required placeholder="e.g. Important Software Update"
-                   class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none" />
-          </div>
-          <div>
-            <label for="n-msg" class="block text-xs font-semibold text-slate-700">Message</label>
-            <textarea id="n-msg" rows="4" required placeholder="Write the popup message for all gyms..."
-                      class="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none"></textarea>
-          </div>
-          <button type="submit" class="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-            Send Popup to All Gyms
-          </button>
-        </form>
-      </section>
-    </main>
-  </div>
-
-  <!-- User Details Dashboard Modal -->
-  <div id="user-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-5xl rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
-      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-4">
-        <div class="flex items-center gap-3">
-          <div id="ud-logo-wrap"></div>
-          <div>
-            <h2 id="ud-gym-name" class="text-xl font-bold text-slate-900">Gym Name</h2>
-            <p id="ud-owner-sub" class="text-sm font-medium text-blue-600">Owner</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="ud-open-manage-btn" type="button"
-                  class="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-            <i data-lucide="settings" class="h-4 w-4"></i>
-            Manage Account
-          </button>
-          <button id="close-user-modal" type="button" aria-label="Close"
-                  class="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
-            <i data-lucide="x" class="h-5 w-5"></i>
-          </button>
         </div>
       </div>
+    </section>
 
-      <!-- User Details Grid -->
-      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded-xl border border-blue-100 bg-blue-50/50 p-3.5">
-          <p class="text-[11px] font-bold uppercase text-blue-700">Total Members in Gym</p>
-          <p id="ud-total-members" class="mt-1 text-2xl font-extrabold text-slate-900">0</p>
+    <!-- 2. Features Section -->
+    <section id="features" class="py-14 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">Features</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Everything Your Gym Needs</h2>
         </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <p class="text-[11px] font-bold uppercase text-slate-500">Current Subscription</p>
-          <p id="ud-plan" class="mt-1 text-base font-bold text-slate-900">-</p>
-          <p id="ud-expiry" class="text-xs text-slate-500"></p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <p class="text-[11px] font-bold uppercase text-slate-500">Phone &amp; Email</p>
-          <p id="ud-phone" class="mt-1 text-sm font-semibold text-slate-900">-</p>
-          <p id="ud-email" class="truncate text-xs text-slate-600">-</p>
-        </div>
-        <div class="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
-          <p class="text-[11px] font-bold uppercase text-slate-500">Address &amp; Pin</p>
-          <p id="ud-address" class="mt-1 text-sm font-semibold text-slate-900">-</p>
-          <p id="ud-pin" class="text-xs text-slate-600">Pin: -</p>
+
+        <div class="mt-8 sm:mt-10 grid gap-5 sm:gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <i data-lucide="users" class="h-5 w-5"></i>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Member Management</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Manage gym members and their membership details.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <i data-lucide="calendar-check" class="h-5 w-5"></i>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Attendance Tracking</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Track daily check-ins and member attendance.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <i data-lucide="credit-card" class="h-5 w-5"></i>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Payment Management</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Track fees, payments and pending dues.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <i data-lucide="bar-chart-3" class="h-5 w-5"></i>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Reports &amp; Analytics</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Understand your gym's growth and performance.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <i data-lucide="bell-ring" class="h-5 w-5"></i>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Notifications</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Send membership expiry and payment reminders.</p>
+          </div>
+
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+            <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+              <i data-lucide="award" class="h-5 w-5"></i>
+            </div>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Trainer Management</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Organize trainers and their assigned members.</p>
+          </div>
         </div>
       </div>
+    </section>
 
-      <!-- Manage Section (Toggled via Manage Account button) -->
-      <div id="ud-manage-panel" class="mt-5 hidden rounded-2xl border border-blue-200 bg-blue-50/30 p-4 sm:p-5 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-100 pb-3">
-          <div class="flex flex-wrap gap-2">
-            <button type="button" data-mtab="notif" class="manage-subtab rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-semibold text-white">Send Notification</button>
-            <button type="button" data-mtab="temp-pass" class="manage-subtab rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">Temporary Password</button>
-            <button type="button" data-mtab="free-plan" class="manage-subtab rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">Give Free Plan</button>
-            <button type="button" data-mtab="support" class="manage-subtab rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 border border-slate-200">View Support Tickets</button>
+    <!-- 3. Why Choose Our Gym Software -->
+    <section id="why-us" class="border-y border-slate-200 bg-blue-50/40 py-14 sm:py-20">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">Why Choose Us</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Why Choose Our Gym Software?</h2>
+        </div>
+
+        <div class="mt-8 sm:mt-10 grid gap-3.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+              <i data-lucide="check" class="h-4 w-4"></i>
+            </span>
+            <span class="text-sm font-medium text-slate-800">Easy to use, even for beginners.</span>
           </div>
-          <button id="um-open-whatsapp-btn" type="button"
-                  class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">
-            <i data-lucide="message-circle" class="h-3.5 w-3.5"></i>
-            Open WhatsApp
-          </button>
+          <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+              <i data-lucide="check" class="h-4 w-4"></i>
+            </span>
+            <span class="text-sm font-medium text-slate-800">Save time on daily gym operations.</span>
+          </div>
+          <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+              <i data-lucide="check" class="h-4 w-4"></i>
+            </span>
+            <span class="text-sm font-medium text-slate-800">Reduce paperwork and manual records.</span>
+          </div>
+          <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+              <i data-lucide="check" class="h-4 w-4"></i>
+            </span>
+            <span class="text-sm font-medium text-slate-800">Manage your gym from anywhere.</span>
+          </div>
+          <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:col-span-2 lg:col-span-2">
+            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+              <i data-lucide="check" class="h-4 w-4"></i>
+            </span>
+            <span class="text-sm font-medium text-slate-800">Keep all your gym information organized.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. How It Works (3 Simple Steps) -->
+    <section id="how-it-works" class="py-14 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">How It Works</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Get Started in 3 Simple Steps</h2>
         </div>
 
-        <!-- Manage Subtab 1: Send Notification -->
-        <div id="mtab-notif" class="manage-subpanel space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">Send Direct Notification to User</h3>
-          <input id="um-notif-title" type="text" placeholder="Notification Title (optional)"
-                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm" />
-          <textarea id="um-notif-msg" rows="2" placeholder="Enter notification message for this gym owner..."
-                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm"></textarea>
-          <button id="um-send-notif-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-            Send Notification
-          </button>
+        <div class="mt-8 sm:mt-10 grid gap-5 sm:gap-6 md:grid-cols-3">
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">1</span>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Create Your Account</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Sign up at Aryanta, choose your monthly or annual plan, and set up your gym profile in minutes.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">2</span>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Add Members &amp; Track Check-Ins</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Register members digitally and track daily attendance from your mobile or laptop.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">3</span>
+            <h3 class="mt-4 text-lg font-semibold text-slate-900">Collect Fees &amp; Grow</h3>
+            <p class="mt-1.5 text-sm text-slate-600">Send renewal reminders, track pending dues, and monitor your gym's growth.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Pricing Plans -->
+    <section id="pricing" class="border-y border-slate-200 bg-slate-50/70 py-14 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">Pricing Plans</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Simple, Transparent Pricing</h2>
+
+          <div id="monthly-reg-banner" class="mt-4 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-xs sm:text-sm text-blue-900">
+            <strong>Monthly New User Offer — ₹149 One-Time Registration Charge:</strong> Pay only ₹149 once at signup to start your free trial (3 months on Basic, 2 months on Go, or 1 month on Pro).
+          </div>
+
+          <div class="mt-6 inline-flex items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+            <button id="bill-monthly" type="button" class="min-h-[38px] rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white transition">Monthly</button>
+            <button id="bill-annual" type="button" class="min-h-[38px] rounded-lg px-4 py-1.5 text-xs font-semibold text-slate-600 transition hover:text-slate-900">Annually</button>
+          </div>
         </div>
 
-        <!-- Manage Subtab 2: Temporary Password (8-digit, 24hr expiry, own password also works) -->
-        <div id="mtab-temp-pass" class="manage-subpanel hidden space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="mt-8 sm:mt-10 grid gap-6 lg:grid-cols-3">
+          <!-- Basic -->
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm">
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Make Temporary Password (24 Hours)</h3>
-              <p class="text-xs text-slate-500">Generates an 8-digit temporary password valid for 24 hours. The user's own password continues to work as well.</p>
-            </div>
-            <button id="um-gen-temp-pass-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-              Generate 8-Digit Temp Password
-            </button>
-          </div>
-
-          <div id="um-temp-pass-box" class="hidden rounded-xl border border-blue-200 bg-white p-3.5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p class="text-[11px] font-bold uppercase text-slate-500">Temporary Password</p>
-                <p id="um-temp-pass-val" class="mt-0.5 font-mono text-xl font-extrabold tracking-widest text-blue-700">--------</p>
+              <h3 class="text-xl font-bold text-slate-900">Basic</h3>
+              <p class="mt-1 text-sm text-slate-500">Essential tools for new gyms</p>
+              <p class="mt-4 text-4xl font-extrabold text-slate-900">
+                <span class="price-val" data-monthly="₹239" data-annual="₹2,499">₹239</span>
+                <span class="price-period text-sm font-normal text-slate-500">/month</span>
+              </p>
+              <div class="monthly-trial-badge mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">
+                Get 3 months FREE trial — pay only ₹149 one-time registration charge
               </div>
-              <button id="um-copy-temp-pass-btn" type="button" class="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
-                Copy
-              </button>
+              <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Member &amp; attendance management</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Payment tracking &amp; invoices</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Membership expiry alerts</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Up to 5GB cloud storage</li>
+              </ul>
             </div>
-            <p id="um-temp-pass-expiry" class="mt-2 text-xs font-medium text-slate-600"></p>
+            <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+               data-monthly-text="Join Now (Pay ₹149)" data-annual-text="Join Now"
+               class="plan-cta-btn mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-blue-600 bg-white px-5 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-50">
+              Join Now (Pay ₹149)
+            </a>
           </div>
-        </div>
 
-        <!-- Manage Subtab 3: Give Free Plan -->
-        <div id="mtab-free-plan" class="manage-subpanel hidden space-y-3">
-          <h3 class="text-sm font-bold text-slate-900">Give Free Plan to User</h3>
-          <div class="grid gap-3 sm:grid-cols-2 max-w-md">
+          <!-- Go -->
+          <div class="relative flex flex-col justify-between rounded-2xl border-2 border-blue-600 bg-white p-6 sm:p-7 shadow-lg shadow-blue-600/10">
+            <span class="absolute -top-3 right-6 rounded-full bg-blue-600 px-3 py-0.5 text-xs font-bold text-white uppercase">Popular</span>
             <div>
-              <label class="block text-xs font-semibold text-slate-700">Select Plan</label>
-              <select id="fp-plan" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
-                <option value="Basic Plan">Basic Plan</option>
-                <option value="Go Plan">Go Plan</option>
-                <option value="Pro Plan">Pro Plan</option>
-              </select>
+              <h3 class="text-xl font-bold text-slate-900">Go</h3>
+              <p class="mt-1 text-sm text-slate-500">For growing fitness centers</p>
+              <p class="mt-4 text-4xl font-extrabold text-slate-900">
+                <span class="price-val" data-monthly="₹399" data-annual="₹3,999">₹399</span>
+                <span class="price-period text-sm font-normal text-slate-500">/month</span>
+              </p>
+              <div class="monthly-trial-badge mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">
+                Get 2 months FREE trial — pay only ₹149 one-time registration charge
+              </div>
+              <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Everything in Basic</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Staff &amp; trainer management</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Automated payment reminders</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> 10GB storage &amp; Excel/PDF export</li>
+              </ul>
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700">Total Days</label>
-              <input id="fp-days" type="number" min="1" value="30" class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
-            </div>
+            <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+               data-monthly-text="Get Started Today (Pay ₹149)" data-annual-text="Get Started Today"
+               class="plan-cta-btn mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+              Get Started Today (Pay ₹149)
+            </a>
           </div>
-          <button id="fp-save-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-            Grant Free Plan
-          </button>
-        </div>
 
-        <!-- Manage Subtab 4: View User Support Tickets -->
-        <div id="mtab-support" class="manage-subpanel hidden space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-bold text-slate-900">User Support Tickets</h3>
-            <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
-              <button type="button" data-st="active" class="st-filter rounded-md bg-blue-600 px-3 py-1 text-xs font-semibold text-white">Active</button>
-              <button type="button" data-st="closed" class="st-filter rounded-md px-3 py-1 text-xs font-semibold text-slate-600">Expired / Closed</button>
+          <!-- Pro -->
+          <div class="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 sm:p-7 shadow-sm">
+            <div>
+              <h3 class="text-xl font-bold text-slate-900">Pro</h3>
+              <p class="mt-1 text-sm text-slate-500">Complete control &amp; priority support</p>
+              <p class="mt-4 text-4xl font-extrabold text-slate-900">
+                <span class="price-val" data-monthly="₹699" data-annual="₹6,599">₹699</span>
+                <span class="price-period text-sm font-normal text-slate-500">/month</span>
+              </p>
+              <div class="monthly-trial-badge mt-3 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-700">
+                Get 1 month FREE trial — pay only ₹149 one-time registration charge
+              </div>
+              <ul class="mt-5 space-y-2.5 text-sm text-slate-600">
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Everything in Go</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Mobile access &amp; WhatsApp alerts</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> Advanced analytics &amp; backup</li>
+                <li class="flex items-center gap-2"><i data-lucide="check" class="h-4 w-4 text-blue-600 shrink-0"></i> 30GB storage &amp; priority support</li>
+              </ul>
             </div>
+            <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+               data-monthly-text="Join Now (Pay ₹149)" data-annual-text="Join Now"
+               class="plan-cta-btn mt-7 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border border-blue-600 bg-white px-5 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-50">
+              Join Now (Pay ₹149)
+            </a>
           </div>
-          <div id="um-tickets-list" class="space-y-2"></div>
         </div>
       </div>
+    </section>
 
-      <!-- Invoices Table -->
-      <div class="mt-5">
-        <h3 class="mb-2.5 text-sm font-bold uppercase tracking-wider text-slate-700">All Subscription Invoices (Click row to open)</h3>
-        <div class="overflow-x-auto rounded-xl border border-slate-200">
-          <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th class="px-3.5 py-2.5">Sr No</th>
-                <th class="px-3.5 py-2.5">Invoice ID</th>
-                <th class="px-3.5 py-2.5">Plan / Item</th>
-                <th class="px-3.5 py-2.5">Cycle</th>
-                <th class="px-3.5 py-2.5">Amount</th>
-                <th class="px-3.5 py-2.5">Date</th>
-                <th class="px-3.5 py-2.5">Status</th>
-              </tr>
-            </thead>
-            <tbody id="ud-invoices-body" class="divide-y divide-slate-100"></tbody>
-          </table>
+    <!-- 6. Connected Gyms Section (Fetched strictly from DB for owners who enabled advertise) -->
+    <section id="connected-gyms" class="py-14 sm:py-20">
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+          <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">Connected Gyms</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Gyms Powered by Aryanta</h2>
+          <p class="mt-1.5 text-sm text-slate-600">Click any gym to view its logo, owner, address, feedback, and photos.</p>
+        </div>
+
+        <div id="connected-gyms-status" class="mt-8 text-center text-sm text-slate-500">Loading connected gyms from database...</div>
+        <div id="connected-gyms-grid" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"></div>
+      </div>
+    </section>
+
+    <!-- 7. Call-To-Action Section -->
+    <section id="cta" class="py-10 sm:py-16">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="rounded-3xl bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-10 sm:px-12 sm:py-12 text-center text-white shadow-xl">
+          <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight">Ready to Make Your Gym Smarter?</h2>
+          <p class="mx-auto mt-3 max-w-2xl text-sm sm:text-base text-blue-100">
+            Join us today and take control of your gym business with powerful, easy-to-use management software.
+          </p>
+          <div class="mt-6 flex flex-col items-center justify-center gap-3">
+            <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+               class="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm sm:text-base font-bold text-blue-700 shadow-md transition hover:bg-blue-50">
+              Start Your Free Trial
+              <i data-lucide="arrow-right" class="h-5 w-5"></i>
+            </a>
+            <p class="text-xs font-semibold tracking-widest text-blue-100 uppercase">Simplify. Manage. Grow.</p>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
+    </section>
 
-  <!-- Invoice / Transaction Viewer Modal -->
-  <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-    <div id="invoice-print-area" class="w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between border-b-2 border-blue-600 pb-4 mb-4">
-        <div class="flex items-center gap-3">
-          <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="h-12 w-12 rounded-lg border border-slate-200 object-cover" />
+    <!-- 8. FAQ Section -->
+    <section id="faq" class="border-t border-slate-200 bg-slate-50/70 py-14 sm:py-20">
+      <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">FAQ</span>
+          <h2 class="mt-2 text-2xl sm:text-4xl font-bold tracking-tight text-slate-900">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="mt-8 space-y-3">
+          <div class="faq-item rounded-xl border border-slate-200 bg-white">
+            <button type="button" class="faq-btn flex min-h-[48px] w-full items-center justify-between px-5 py-3.5 text-left text-sm font-semibold text-slate-900">
+              <span>How does the ₹149 one-time registration charge work?</span>
+              <i data-lucide="chevron-down" class="faq-icon h-5 w-5 text-slate-500 transition-transform shrink-0"></i>
+            </button>
+            <div class="faq-content hidden border-t border-slate-100 px-5 py-3.5 text-sm text-slate-600">
+              On monthly plans, new users pay only a ₹149 one-time registration charge to unlock a free trial (3 months on Basic, 2 months on Go, or 1 month on Pro).
+            </div>
+          </div>
+
+          <div class="faq-item rounded-xl border border-slate-200 bg-white">
+            <button type="button" class="faq-btn flex min-h-[48px] w-full items-center justify-between px-5 py-3.5 text-left text-sm font-semibold text-slate-900">
+              <span>Is it easy to use for beginners?</span>
+              <i data-lucide="chevron-down" class="faq-icon h-5 w-5 text-slate-500 transition-transform shrink-0"></i>
+            </button>
+            <div class="faq-content hidden border-t border-slate-100 px-5 py-3.5 text-sm text-slate-600">
+              Yes, it is built to be simple and intuitive so anyone can manage members, attendance, and payments in minutes.
+            </div>
+          </div>
+
+          <div class="faq-item rounded-xl border border-slate-200 bg-white">
+            <button type="button" class="faq-btn flex min-h-[48px] w-full items-center justify-between px-5 py-3.5 text-left text-sm font-semibold text-slate-900">
+              <span>Can I access my gym data from anywhere?</span>
+              <i data-lucide="chevron-down" class="faq-icon h-5 w-5 text-slate-500 transition-transform shrink-0"></i>
+            </button>
+            <div class="faq-content hidden border-t border-slate-100 px-5 py-3.5 text-sm text-slate-600">
+              Yes, you can manage your gym from your mobile phone, tablet, or laptop anytime.
+            </div>
+          </div>
+
+          <div class="faq-item rounded-xl border border-slate-200 bg-white">
+            <button type="button" class="faq-btn flex min-h-[48px] w-full items-center justify-between px-5 py-3.5 text-left text-sm font-semibold text-slate-900">
+              <span>How do I join and start using the software?</span>
+              <i data-lucide="chevron-down" class="faq-icon h-5 w-5 text-slate-500 transition-transform shrink-0"></i>
+            </button>
+            <div class="faq-content hidden border-t border-slate-100 px-5 py-3.5 text-sm text-slate-600">
+              Click Join Now or visit <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer" class="font-medium text-blue-600 underline">aryanta.in/account/</a> to create your account.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Support & Get in Touch Section -->
+    <section id="contact" class="border-t border-slate-200 bg-white py-14 sm:py-20">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div class="grid gap-8 md:grid-cols-2">
+          <!-- Support -->
           <div>
-            <h3 class="text-xl font-bold text-blue-700">Aryanta</h3>
-            <p class="text-xs text-slate-500">New Town, Kolkata</p>
-            <p class="text-xs text-slate-500">Email: support@aryanta.in | Phone: 8603467878</p>
+            <span class="text-xs font-bold tracking-wider text-blue-600 uppercase">Support</span>
+            <h2 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">Need Help?</h2>
+            <p class="mt-2 text-sm text-slate-600">Have questions about plans or setup? Send an email to our support team directly.</p>
+
+            <div class="mt-6 space-y-3">
+              <a href="mailto:support@aryanta.in"
+                 class="flex items-center gap-4 rounded-xl border border-slate-200 bg-blue-50/50 p-4 transition hover:border-blue-400">
+                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
+                  <i data-lucide="mail" class="h-5 w-5"></i>
+                </span>
+                <div>
+                  <p class="text-sm font-semibold text-slate-900">Send Email to Support</p>
+                  <p class="text-sm font-medium text-blue-600">support@aryanta.in</p>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <!-- Get in Touch (Saves to DB) -->
+          <div>
+            <form id="contact-form" class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6 shadow-sm space-y-4">
+              <h3 class="text-lg font-bold text-slate-900">Get in Touch</h3>
+              <p class="text-xs text-slate-500">Enter your name and phone number and we will save it to our database and reach out to you.</p>
+              <div>
+                <label for="c-name" class="block text-xs font-semibold text-slate-700">Your Name</label>
+                <input id="c-name" type="text" required placeholder="Enter your name"
+                       class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:outline-none" />
+              </div>
+              <div>
+                <label for="c-phone" class="block text-xs font-semibold text-slate-700">Phone Number</label>
+                <input id="c-phone" type="tel" required placeholder="Enter your phone number"
+                       class="mt-1.5 min-h-[44px] w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-blue-600 focus:outline-none" />
+              </div>
+              <button id="save-lead-btn" type="submit"
+                      class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-blue-700">
+                Save
+                <i data-lucide="send" class="h-4 w-4"></i>
+              </button>
+              <p id="form-status" class="hidden text-xs font-medium"></p>
+            </form>
           </div>
         </div>
-        <div class="text-right text-xs text-slate-600 space-y-0.5">
-          <div><strong>Invoice No:</strong> #<span id="iv-no"></span></div>
-          <div><strong>Date:</strong> <span id="iv-date"></span></div>
-          <div><strong>Time:</strong> <span id="iv-time"></span></div>
-          <div><strong>Status:</strong> <span id="iv-status"></span></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Compact Gym Details Popup Window (Logo, Gym Name, Owner, Address, Feedback, Photos with Next/Back) -->
+  <div id="gym-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3.5">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="detail-logo-wrap" class="shrink-0"></div>
+          <div class="min-w-0">
+            <h3 id="detail-gym-name" class="text-base sm:text-lg font-bold text-slate-900 truncate"></h3>
+            <p id="detail-owner-name" class="text-xs sm:text-sm font-medium text-blue-600 truncate"></p>
+          </div>
         </div>
-      </div>
-
-      <div class="mb-4 grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-lg bg-blue-50 px-3.5 py-2.5 text-xs text-slate-700">
-        <div><strong>Made By (User):</strong> <span id="iv-name"></span></div>
-        <div><strong>User Phone:</strong> <span id="iv-phone"></span></div>
-        <div><strong>Gym Name:</strong> <span id="iv-gym"></span></div>
-        <div><strong>Email:</strong> <span id="iv-email"></span></div>
-        <div><strong>Subscription:</strong> <span id="iv-sub"></span></div>
-        <div><strong>Amount:</strong> <span id="iv-amount" class="font-bold text-blue-700"></span></div>
-      </div>
-
-      <div id="iv-rzp-meta" class="mb-4 hidden rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
-        <strong>Transaction ID:</strong> <span id="iv-txn"></span> &nbsp;|&nbsp;
-        <strong>Request ID:</strong> <span id="iv-req"></span>
-      </div>
-
-      <table class="w-full border-collapse text-sm mb-5">
-        <thead>
-          <tr class="bg-blue-50 text-blue-800">
-            <th class="border border-slate-200 px-3 py-2 text-left w-16">Sr No</th>
-            <th class="border border-slate-200 px-3 py-2 text-left">Description</th>
-            <th class="border border-slate-200 px-3 py-2 text-right w-32">Amount</th>
-          </tr>
-        </thead>
-        <tbody id="iv-table-body"></tbody>
-      </table>
-
-      <div class="no-print flex justify-end gap-2">
-        <button id="iv-print-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">Print / Download</button>
-        <button id="iv-close-btn" type="button" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Ticket Reply / Management Modal -->
-  <div id="ticket-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
-    <div class="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-start justify-between border-b border-slate-200 pb-3">
-        <div>
-          <h3 id="td-title" class="text-base font-bold text-slate-900">Ticket</h3>
-          <p id="td-meta" class="text-xs text-slate-500"></p>
-        </div>
-        <button id="td-close-btn" type="button" aria-label="Close" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100">
+        <button id="close-detail-modal-btn" type="button" aria-label="Close"
+                class="min-h-[36px] min-w-[36px] rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
 
-      <div class="rounded-xl bg-slate-50 p-3.5 text-sm text-slate-700 whitespace-pre-wrap" id="td-details"></div>
+      <div class="mt-3.5 space-y-3">
+        <div class="rounded-xl bg-slate-50 p-3 text-xs sm:text-sm text-slate-700">
+          <span class="font-semibold text-slate-900">Address:</span>
+          <span id="detail-address"></span>
+        </div>
 
-      <div id="td-attach-box" class="hidden rounded-xl border border-slate-200 p-3 text-xs">
-        <span class="font-bold text-slate-700">Uploaded Document:</span>
-        <a id="td-download-link" href="#" download="attachment" class="ml-2 font-semibold text-blue-600 underline">Download Attachment</a>
-      </div>
+        <div id="detail-feedback-box" class="hidden rounded-xl border border-blue-100 bg-blue-50/50 p-3 text-xs sm:text-sm text-slate-700">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-blue-700 mb-1">Owner Feedback</span>
+          <p id="detail-feedback" class="italic"></p>
+        </div>
 
-      <div>
-        <label class="block text-xs font-semibold text-slate-700">Admin Reply</label>
-        <textarea id="td-reply-input" rows="3" placeholder="Write reply to customer..."
-                  class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"></textarea>
-      </div>
-
-      <label class="flex items-center gap-2 text-xs font-medium text-slate-700">
-        <input id="td-allow-attach" type="checkbox" class="h-4 w-4 accent-blue-600" />
-        Allow customer to attach more documents in reply
-      </label>
-
-      <div class="flex flex-wrap gap-2 pt-2">
-        <button id="td-send-reply-btn" type="button" class="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700">
-          Send Reply
-        </button>
-        <button id="td-mark-complete-btn" type="button" class="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700">
-          Mark Completed
-        </button>
+        <div id="detail-photos-box" class="hidden">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-600">Photos</span>
+            <span id="detail-photo-counter" class="text-xs font-medium text-slate-500">1 / 1</span>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
+            <img id="detail-photo-img" src="" alt="Gym Photo" class="w-full h-48 sm:h-56 object-cover" />
+          </div>
+          <div id="detail-photo-thumbs" class="mt-2 flex gap-2 overflow-x-auto pb-1"></div>
+          <div class="mt-2.5 flex items-center justify-between gap-2.5">
+            <button id="prev-photo-btn" type="button"
+                    class="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">
+              <i data-lucide="chevron-left" class="h-4 w-4"></i>
+              Back
+            </button>
+            <button id="next-photo-btn" type="button"
+                    class="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1 rounded-xl bg-blue-600 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white hover:bg-blue-700">
+              Next
+              <i data-lucide="chevron-right" class="h-4 w-4"></i>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Firebase SDK + Admin Logic -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-slate-50 py-8">
+    <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-sm text-slate-600 sm:flex-row sm:px-6 lg:px-8">
+      <div class="flex items-center gap-2.5 font-bold text-slate-900">
+        <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="h-7 w-7 rounded-md object-cover border border-slate-200" />
+        <span>Aryanta Gym Software</span>
+      </div>
+      <p class="text-slate-500">Simplify. Manage. Grow.</p>
+      <a href="https://aryanta.in/account/" target="_blank" rel="noopener noreferrer"
+         class="font-semibold text-blue-600 hover:text-blue-700">
+        Join Now &rarr;
+      </a>
+    </div>
+  </footer>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAwGhNSMwRYrYFAgXOR0X0Obkw6W5vMhgo",
-      authDomain: "aryanta-mart-a8893.firebaseapp.com",
-      databaseURL: "https://aryanta-mart-a8893-default-rtdb.asia-southeast1.firebasedatabase.app",
-      projectId: "aryanta-mart-a8893",
-      storageBucket: "aryanta-mart-a8893.firebasestorage.app",
-      messagingSenderId: "172379612804",
-      appId: "1:172379612804:web:884725600536708b9784d1",
-      measurementId: "G-WE6LL7TDM7"
-    };
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) {
+        lucide.createIcons();
+      }
 
-    initializeApp(firebaseConfig);
-    const DB_URL = firebaseConfig.databaseURL.replace(/\/$/, "");
+      const DB_WORKER_URL = 'https://rough-field-c679.official-aryanta.workers.dev/';
 
-    let allUsers = [];
-    let allInvoices = [];
-    let allLeadsObj = {};
-    let allExcelObj = {};
-    let allTicketsObj = {};
-    let earningsChart = null;
-    let currentUser = null;
-    let currentUserEmailKey = "";
-    let currentUserInvoices = [];
-    let currentUserTickets = [];
-    let currentTicketFilter = "active";
-    let activeTicketContext = null;
+      const toastEl = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      let toastTimer = null;
+      function showToast(msg) {
+        toastMsg.textContent = msg;
+        toastEl.classList.remove('hidden');
+        toastEl.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.add('hidden');
+          toastEl.classList.remove('flex');
+        }, 3500);
+      }
 
-    const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const now = new Date();
-    const filterMonth = document.getElementById('filter-month');
-    const filterYear = document.getElementById('filter-year');
+      // Mobile menu
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
 
-    for (let y = now.getFullYear() + 1; y >= 2024; y--) {
-      const opt = document.createElement('option');
-      opt.value = String(y);
-      opt.textContent = String(y);
-      filterYear.appendChild(opt);
-    }
-    filterMonth.value = String(now.getMonth());
-    filterYear.value = String(now.getFullYear());
+      // Pricing toggle (Monthly shows ₹149 registration offer; Annually hides ₹149 offer)
+      const billMonthly = document.getElementById('bill-monthly');
+      const billAnnual = document.getElementById('bill-annual');
+      const priceVals = document.querySelectorAll('.price-val');
+      const pricePeriods = document.querySelectorAll('.price-period');
+      const regBanner = document.getElementById('monthly-reg-banner');
+      const trialBadges = document.querySelectorAll('.monthly-trial-badge');
+      const planCtaBtns = document.querySelectorAll('.plan-cta-btn');
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      t.classList.remove('hidden');
-      t.classList.add('flex');
-      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3200);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    function getGymNameForUser(u) {
-      return u?.gymDetails?.gymName || u?.customise?.gymName || u?.gymName || 'Unnamed Gym';
-    }
-
-    function getGymNameByEmail(email) {
-      const u = allUsers.find(x => (x.email || '').toLowerCase() === (email || '').toLowerCase());
-      return u ? getGymNameForUser(u) : '-';
-    }
-
-    function parseInvoiceDate(inv) {
-      if (inv.paidAt) return new Date(inv.paidAt);
-      if (inv.createdAt) return new Date(inv.createdAt);
-      if (inv.date) {
-        const parts = inv.date.split(/[\/\-]/);
-        if (parts.length === 3) {
-          const d = Number(parts[0]), m = Number(parts[1]) - 1, y = Number(parts[2]);
-          if (y > 2000) return new Date(y, m, d);
+      function setBilling(mode) {
+        if (mode === 'annual') {
+          billAnnual.classList.add('bg-blue-600', 'text-white');
+          billAnnual.classList.remove('text-slate-600');
+          billMonthly.classList.remove('bg-blue-600', 'text-white');
+          billMonthly.classList.add('text-slate-600');
+          pricePeriods.forEach((p) => { p.textContent = '/year'; });
+          regBanner.classList.add('hidden');
+          trialBadges.forEach((b) => b.classList.add('hidden'));
+          planCtaBtns.forEach((btn) => { btn.textContent = btn.getAttribute('data-annual-text'); });
+        } else {
+          billMonthly.classList.add('bg-blue-600', 'text-white');
+          billMonthly.classList.remove('text-slate-600');
+          billAnnual.classList.remove('bg-blue-600', 'text-white');
+          billAnnual.classList.add('text-slate-600');
+          pricePeriods.forEach((p) => { p.textContent = '/month'; });
+          regBanner.classList.remove('hidden');
+          trialBadges.forEach((b) => b.classList.remove('hidden'));
+          planCtaBtns.forEach((btn) => { btn.textContent = btn.getAttribute('data-monthly-text'); });
         }
-        const parsed = new Date(inv.date);
-        if (!isNaN(parsed)) return parsed;
-      }
-      return null;
-    }
-
-    document.getElementById('mobile-sidebar-btn').addEventListener('click', () => {
-      document.getElementById('admin-sidebar').classList.toggle('hidden');
-    });
-
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        document.querySelectorAll('.nav-tab').forEach((b) => {
-          b.classList.remove('bg-blue-600', 'text-white');
-          b.classList.add('text-slate-600');
-        });
-        btn.classList.add('bg-blue-600', 'text-white');
-        btn.classList.remove('text-slate-600');
-
-        document.querySelectorAll('.admin-panel').forEach((p) => p.classList.add('hidden'));
-        document.getElementById('tab-' + target).classList.remove('hidden');
-
-        if (window.innerWidth < 1024) {
-          document.getElementById('admin-sidebar').classList.add('hidden');
-        }
-      });
-    });
-
-    async function fetchFirebaseNode(path) {
-      const res = await fetch(`${DB_URL}/aryanta_gym/${path}.json`);
-      const data = await res.json();
-      if (!res.ok || data?.error) throw new Error(data?.error || `Failed to fetch ${path}`);
-      return data;
-    }
-
-    function updateDashboard() {
-      const selMonth = Number(filterMonth.value);
-      const selYear = Number(filterYear.value);
-      const prevMonth = selMonth === 0 ? 11 : selMonth - 1;
-      const prevYear = selMonth === 0 ? selYear - 1 : selYear;
-
-      const activeCount = allUsers.filter(u => u.status === 'active').length;
-      document.getElementById('kpi-total-software').textContent = String(allUsers.length);
-      document.getElementById('kpi-active-sub').textContent = `${activeCount} active subscriptions`;
-
-      const paidInvoices = allInvoices.filter(inv => (inv.status || 'Paid') === 'Paid');
-
-      let currTotal = 0, currCount = 0, prevTotal = 0;
-      const monthlySeries = new Array(12).fill(0);
-
-      paidInvoices.forEach((inv) => {
-        const dt = parseInvoiceDate(inv);
-        if (!dt || isNaN(dt)) return;
-        const amt = Number(inv.totalPayable || inv.amount || 0);
-        const m = dt.getMonth();
-        const y = dt.getFullYear();
-
-        if (y === selYear) monthlySeries[m] += amt;
-        if (y === selYear && m === selMonth) { currTotal += amt; currCount += 1; }
-        if (y === prevYear && m === prevMonth) { prevTotal += amt; }
-      });
-
-      document.getElementById('kpi-month-label').textContent = `${monthNames[selMonth]} ${selYear} Earning`;
-      document.getElementById('kpi-month-earning').textContent = '₹' + currTotal.toLocaleString('en-IN');
-      document.getElementById('kpi-month-invoices').textContent = `${currCount} paid invoice(s)`;
-      document.getElementById('kpi-prev-earning').textContent = '₹' + prevTotal.toLocaleString('en-IN');
-      document.getElementById('kpi-prev-label').textContent = `${monthNames[prevMonth]} ${prevYear}`;
-      document.getElementById('chart-year-label').textContent = String(selYear);
-
-      const growthEl = document.getElementById('kpi-growth');
-      if (prevTotal === 0) {
-        growthEl.textContent = currTotal > 0 ? '+100%' : '0%';
-        growthEl.className = 'mt-2 text-3xl font-extrabold text-emerald-600';
-      } else {
-        const pct = (((currTotal - prevTotal) / prevTotal) * 100).toFixed(1);
-        growthEl.textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
-        growthEl.className = `mt-2 text-3xl font-extrabold ${pct >= 0 ? 'text-emerald-600' : 'text-rose-600'}`;
-      }
-
-      const ctx = document.getElementById('earningsChart');
-      if (ctx && window.Chart) {
-        if (earningsChart) earningsChart.destroy();
-        earningsChart = new Chart(ctx, {
-          type: 'bar',
-          data: {
-            labels: monthNames,
-            datasets: [{
-              label: `Earnings (₹) — ${selYear}`,
-              data: monthlySeries,
-              backgroundColor: monthNames.map((_, idx) => idx === selMonth ? '#2563eb' : '#93c5fd'),
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-              y: { beginAtZero: true, grid: { color: 'rgba(148,163,184,0.15)' } },
-              x: { grid: { display: false } }
-            }
-          }
+        priceVals.forEach((el) => {
+          el.textContent = el.getAttribute('data-' + mode);
         });
       }
-    }
+      billMonthly.addEventListener('click', () => setBilling('monthly'));
+      billAnnual.addEventListener('click', () => setBilling('annual'));
 
-    function renderSoftwareUsers(query = '') {
-      const q = query.trim().toLowerCase();
-      const filtered = allUsers.filter((u) => {
-        if (!q) return true;
-        const gName = getGymNameForUser(u).toLowerCase();
-        const oName = (u.name || '').toLowerCase();
-        const phone = (u.phone || '').toLowerCase();
-        const email = (u.email || '').toLowerCase();
-        const hasMatchingInvoice = allInvoices.some(inv =>
-          (inv.customerEmail || '').toLowerCase() === email &&
-          String(inv.invoiceNo || '').toLowerCase().includes(q)
-        );
-        return gName.includes(q) || oName.includes(q) || phone.includes(q) || email.includes(q) || hasMatchingInvoice;
-      });
-
-      document.getElementById('users-count-badge').textContent = `${filtered.length} User(s)`;
-      const grid = document.getElementById('software-users-grid');
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">No software users found.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map((u) => {
-        const gymName = getGymNameForUser(u);
-        const joinDate = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-IN') : '-';
-        const statusBadge = u.status === 'active'
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : 'bg-amber-50 text-amber-700 border-amber-200';
-
-        return `
-          <button type="button" data-user-email="${escapeHtml(u.email)}"
-                  class="user-rect-card w-full text-left rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 hover:shadow-md">
-            <div class="flex items-start justify-between gap-2">
-              <h3 class="truncate text-base font-bold text-slate-900">${escapeHtml(gymName)}</h3>
-              <span class="shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${statusBadge}">${escapeHtml(u.plan || u.status || 'Pending')}</span>
-            </div>
-            <div class="mt-3 space-y-1 text-xs text-slate-600">
-              <p><strong class="text-slate-800">Phone:</strong> ${escapeHtml(u.phone || '-')}</p>
-              <p class="truncate"><strong class="text-slate-800">Email:</strong> ${escapeHtml(u.email || '-')}</p>
-              <p><strong class="text-slate-800">Joined:</strong> ${escapeHtml(joinDate)}</p>
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      grid.querySelectorAll('.user-rect-card').forEach((card) => {
-        card.addEventListener('click', () => {
-          const email = card.getAttribute('data-user-email');
-          const user = allUsers.find(x => x.email === email);
-          if (user) openUserDetailModal(user);
-        });
-      });
-    }
-
-    function renderTransactions(query = '') {
-      const q = query.trim().toLowerCase();
-      const filtered = allInvoices.filter((inv) => {
-        if (!q) return true;
-        const invNo = String(inv.invoiceNo || '').toLowerCase();
-        const name = String(inv.customerName || '').toLowerCase();
-        const phone = String(inv.customerPhone || '').toLowerCase();
-        const email = String(inv.customerEmail || '').toLowerCase();
-        const gymName = String(inv.gymName || getGymNameByEmail(inv.customerEmail) || '').toLowerCase();
-        const txnId = String(inv.paymentId || '').toLowerCase();
-        const reqId = String(inv.requestId || '').toLowerCase();
-        return invNo.includes(q) || name.includes(q) || phone.includes(q) || email.includes(q) || gymName.includes(q) || txnId.includes(q) || reqId.includes(q);
-      });
-
-      document.getElementById('transactions-count-badge').textContent = `${filtered.length} Transaction(s)`;
-      const tbody = document.getElementById('transactions-table-body');
-
-      if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-5 text-center text-slate-500">No subscription transactions found.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = filtered.map((inv, idx) => {
-        const dt = parseInvoiceDate(inv);
-        const dateStr = inv.date || (dt ? dt.toLocaleDateString('en-IN') : '-');
-        const timeStr = inv.time || (dt ? dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-');
-        const amt = Number(inv.totalPayable || inv.amount || 0);
-        const statusCls = inv.status === 'Cancelled' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700';
-
-        return `
-          <tr data-tx-idx="${idx}" class="tx-row cursor-pointer transition hover:bg-blue-50">
-            <td class="py-2.5 pr-4">${idx + 1}</td>
-            <td class="py-2.5 pr-4 font-semibold text-blue-600 underline">#${escapeHtml(inv.invoiceNo || '-')}</td>
-            <td class="py-2.5 pr-4 text-slate-700">${escapeHtml(dateStr)}</td>
-            <td class="py-2.5 pr-4 text-slate-500">${escapeHtml(timeStr)}</td>
-            <td class="py-2.5 pr-4 font-semibold text-slate-900">₹${amt.toLocaleString('en-IN')}</td>
-            <td class="py-2.5 text-right">
-              <span class="rounded-full px-2 py-0.5 text-xs font-semibold ${statusCls}">${escapeHtml(inv.status || 'Paid')}</span>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      tbody.querySelectorAll('.tx-row').forEach((row) => {
-        row.addEventListener('click', () => {
-          const inv = filtered[Number(row.getAttribute('data-tx-idx'))];
-          if (inv) openInvoiceModal(inv);
-        });
-      });
-    }
-
-    async function refreshUserMemberCount(emailKey, user) {
-      let count = 0;
-      try {
-        const custData = await fetchFirebaseNode(`customers/${emailKey}`).catch(() => null);
-        if (custData && typeof custData === 'object') {
-          count = Array.isArray(custData) ? custData.filter(Boolean).length : Object.keys(custData).length;
-        }
-      } catch (_) {}
-      if (!count && user.customers) {
-        count = Array.isArray(user.customers) ? user.customers.length : Object.keys(user.customers).length;
-      }
-      if (!count && user.totalMembers) {
-        count = Number(user.totalMembers || 0);
-      }
-      document.getElementById('ud-total-members').textContent = String(count);
-    }
-
-    function renderTempPasswordState(user) {
-      const box = document.getElementById('um-temp-pass-box');
-      const valEl = document.getElementById('um-temp-pass-val');
-      const expEl = document.getElementById('um-temp-pass-expiry');
-      if (user && user.tempPassword && user.tempPasswordExpiresAt) {
-        const isExpired = Date.now() > Number(user.tempPasswordExpiresAt);
-        box.classList.remove('hidden');
-        valEl.textContent = user.tempPassword;
-        const expDateStr = new Date(Number(user.tempPasswordExpiresAt)).toLocaleString('en-IN');
-        expEl.textContent = isExpired
-          ? `Expired on ${expDateStr} — generate a new one.`
-          : `Active until ${expDateStr} (24 hours). User's own password also works.`;
-        expEl.className = `mt-2 text-xs font-medium ${isExpired ? 'text-rose-600' : 'text-emerald-700'}`;
-      } else {
-        box.classList.add('hidden');
-      }
-    }
-
-    async function openUserDetailModal(user) {
-      currentUser = user;
-      const emailKey = (user.email || '').trim().toLowerCase().replace(/[.#$[\]]/g, '_');
-      currentUserEmailKey = emailKey;
-      document.getElementById('ud-manage-panel').classList.add('hidden');
-
-      const gymName = getGymNameForUser(user);
-      const logo = user.gymDetails?.gymLogo || user.customise?.logo || '';
-      const address = user.customise?.gymAddress || user.city || 'Not provided';
-
-      document.getElementById('ud-logo-wrap').innerHTML = logo
-        ? `<img src="${escapeHtml(logo)}" alt="Logo" class="h-12 w-12 rounded-xl border border-slate-200 object-cover" />`
-        : `<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-lg font-bold text-blue-700">${escapeHtml(gymName.charAt(0).toUpperCase())}</div>`;
-
-      document.getElementById('ud-gym-name').textContent = gymName;
-      document.getElementById('ud-owner-sub').textContent = `Owner: ${user.name || '-'}`;
-      document.getElementById('ud-plan').textContent = `${user.plan || 'None'} (${user.cycle || 'Monthly'})`;
-      document.getElementById('ud-expiry').textContent = user.expiryDate ? `Expires: ${user.expiryDate}` : 'No active expiry';
-      document.getElementById('ud-phone').textContent = user.phone || '-';
-      document.getElementById('ud-email').textContent = user.email || '-';
-      document.getElementById('ud-address').textContent = address;
-      document.getElementById('ud-pin').textContent = `Pin: ${user.pincode || '-'}`;
-
-      renderTempPasswordState(user);
-
-      document.getElementById('ud-total-members').textContent = '...';
-      await refreshUserMemberCount(emailKey, user);
-
-      // Load User's Tickets
-      const tRaw = allTicketsObj[emailKey] || {};
-      currentUserTickets = Object.values(tRaw).reverse();
-      renderUserSupportTickets();
-
-      // Filter user's invoices (clickable to open exact invoice)
-      currentUserInvoices = allInvoices.filter(inv => (inv.customerEmail || '').toLowerCase() === (user.email || '').toLowerCase());
-      const invBody = document.getElementById('ud-invoices-body');
-      invBody.innerHTML = currentUserInvoices.length
-        ? currentUserInvoices.map((inv, idx) => `
-            <tr data-inv-idx="${idx}" class="inv-row cursor-pointer transition hover:bg-blue-50">
-              <td class="px-3.5 py-2.5">${idx + 1}</td>
-              <td class="px-3.5 py-2.5 font-semibold text-blue-600 underline">#${escapeHtml(inv.invoiceNo)}</td>
-              <td class="px-3.5 py-2.5">${escapeHtml(inv.planName)}</td>
-              <td class="px-3.5 py-2.5">${escapeHtml(inv.cycle || 'Monthly')}</td>
-              <td class="px-3.5 py-2.5 font-semibold">₹${Number(inv.totalPayable || 0).toLocaleString('en-IN')}</td>
-              <td class="px-3.5 py-2.5">${escapeHtml(inv.date || '-')}</td>
-              <td class="px-3.5 py-2.5"><span class="rounded-full px-2 py-0.5 text-xs font-semibold ${inv.status === 'Cancelled' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${escapeHtml(inv.status || 'Paid')}</span></td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="7" class="px-3.5 py-4 text-center text-slate-500">No invoices found for this user.</td></tr>`;
-
-      invBody.querySelectorAll('.inv-row').forEach((row) => {
-        row.addEventListener('click', () => {
-          const inv = currentUserInvoices[Number(row.getAttribute('data-inv-idx'))];
-          if (inv) openInvoiceModal(inv);
-        });
-      });
-
-      document.getElementById('user-detail-modal').classList.remove('hidden');
-      document.getElementById('user-detail-modal').classList.add('flex');
-    }
-
-    document.getElementById('close-user-modal').addEventListener('click', () => {
-      document.getElementById('user-detail-modal').classList.add('hidden');
-      document.getElementById('user-detail-modal').classList.remove('flex');
-    });
-
-    // Manage Account Toggle & Subtabs
-    document.getElementById('ud-open-manage-btn').addEventListener('click', () => {
-      document.getElementById('ud-manage-panel').classList.toggle('hidden');
-    });
-
-    document.querySelectorAll('.manage-subtab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-mtab');
-        document.querySelectorAll('.manage-subtab').forEach((b) => {
-          b.classList.remove('bg-blue-600', 'text-white');
-          b.classList.add('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-        });
-        btn.classList.add('bg-blue-600', 'text-white');
-        btn.classList.remove('bg-white', 'text-slate-700', 'border', 'border-slate-200');
-        document.querySelectorAll('.manage-subpanel').forEach((p) => p.classList.add('hidden'));
-        document.getElementById('mtab-' + target).classList.remove('hidden');
-      });
-    });
-
-    // Open WhatsApp in Manage Account
-    document.getElementById('um-open-whatsapp-btn').addEventListener('click', () => {
-      const rawPhone = String(currentUser?.phone || '').replace(/\D/g, '');
-      if (!rawPhone) {
-        showToast('No phone number available for this user.');
-        return;
-      }
-      const waPhone = rawPhone.length === 10 ? '91' + rawPhone : rawPhone;
-      window.open(`https://wa.me/${waPhone}`, '_blank', 'noopener');
-    });
-
-    // Manage 1: Send Direct Notification
-    document.getElementById('um-send-notif-btn').addEventListener('click', async () => {
-      const title = document.getElementById('um-notif-title').value.trim() || 'Admin Message';
-      const message = document.getElementById('um-notif-msg').value.trim();
-      if (!message || !currentUserEmailKey) { showToast('Enter a message.'); return; }
-      const notifId = 'UNOTIF-' + Date.now();
-      try {
-        const res = await fetch(`${DB_URL}/aryanta_gym/user_notifications/${currentUserEmailKey}/${notifId}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ notifId, title, message, date: new Date().toLocaleDateString('en-IN'), createdAt: Date.now() })
-        });
-        if (!res.ok) throw new Error('Failed to send');
-        document.getElementById('um-notif-title').value = '';
-        document.getElementById('um-notif-msg').value = '';
-        showToast('Notification sent to user!');
-      } catch (err) {
-        showToast('Error: ' + err.message);
-      }
-    });
-
-    // Manage 2: Generate 8-Digit Temporary Password (24hr expiry)
-    document.getElementById('um-gen-temp-pass-btn').addEventListener('click', async () => {
-      if (!currentUserEmailKey) return;
-      const tempPassword = String(Math.floor(10000000 + Math.random() * 90000000));
-      const nowMs = Date.now();
-      const tempPasswordExpiresAt = nowMs + 24 * 60 * 60 * 1000;
-      try {
-        const res = await fetch(`${DB_URL}/aryanta_gym/users/${currentUserEmailKey}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            tempPassword,
-            tempPasswordCreatedAt: nowMs,
-            tempPasswordExpiresAt
-          })
-        });
-        if (!res.ok) throw new Error('Failed to save temporary password');
-        currentUser.tempPassword = tempPassword;
-        currentUser.tempPasswordCreatedAt = nowMs;
-        currentUser.tempPasswordExpiresAt = tempPasswordExpiresAt;
-        renderTempPasswordState(currentUser);
-        showToast(`8-digit temporary password created: ${tempPassword}`);
-      } catch (err) {
-        showToast('Error: ' + err.message);
-      }
-    });
-
-    document.getElementById('um-copy-temp-pass-btn').addEventListener('click', async () => {
-      const code = document.getElementById('um-temp-pass-val').textContent.trim();
-      if (!code || code === '--------') return;
-      try {
-        await navigator.clipboard.writeText(code);
-        showToast('Temporary password copied!');
-      } catch (_) {
-        showToast('Temporary password: ' + code);
-      }
-    });
-
-    // Manage 3: Give Free Plan
-    document.getElementById('fp-save-btn').addEventListener('click', async () => {
-      const plan = document.getElementById('fp-plan').value;
-      const days = Number(document.getElementById('fp-days').value || 30);
-      if (!currentUserEmailKey || days < 1) return;
-
-      const expiryTimestamp = Date.now() + days * 24 * 60 * 60 * 1000;
-      const expiryDate = new Date(expiryTimestamp).toLocaleDateString('en-IN');
-
-      try {
-        const res = await fetch(`${DB_URL}/aryanta_gym/users/${currentUserEmailKey}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            plan,
-            price: 0,
-            cycle: `Free (${days} Days)`,
-            expiryDate,
-            expiryTimestamp,
-            status: 'active',
-            activatedAt: new Date().toISOString()
-          })
-        });
-        if (!res.ok) throw new Error('Update failed');
-        document.getElementById('ud-plan').textContent = `${plan} (Free ${days} Days)`;
-        document.getElementById('ud-expiry').textContent = `Expires: ${expiryDate}`;
-        showToast(`Granted ${plan} for ${days} days!`);
-        loadAllData();
-      } catch (err) {
-        showToast('Error granting plan: ' + err.message);
-      }
-    });
-
-    // Manage 4: User Support Tickets
-    document.querySelectorAll('.st-filter').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentTicketFilter = btn.getAttribute('data-st');
-        document.querySelectorAll('.st-filter').forEach((b) => {
-          b.classList.remove('bg-blue-600', 'text-white');
-          b.classList.add('text-slate-600');
-        });
-        btn.classList.add('bg-blue-600', 'text-white');
-        btn.classList.remove('text-slate-600');
-        renderUserSupportTickets();
-      });
-    });
-
-    function renderUserSupportTickets() {
-      const list = currentUserTickets.filter(t => (t.status || 'active') === currentTicketFilter);
-      const wrap = document.getElementById('um-tickets-list');
-      wrap.innerHTML = list.length
-        ? list.map((t) => `
-            <button type="button" data-tkt-id="${escapeHtml(t.ticketId)}"
-                    class="um-tkt-btn w-full text-left rounded-xl border border-slate-200 bg-white p-3 hover:border-blue-400">
-              <div class="flex items-center justify-between text-xs">
-                <span class="font-bold text-blue-700">${escapeHtml(t.ticketId)} — ${escapeHtml(t.subject)}</span>
-                <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold ${t.status === 'closed' ? 'bg-slate-100 text-slate-600' : 'bg-blue-100 text-blue-700'}">${escapeHtml(t.status || 'active')}</span>
-              </div>
-            </button>
-          `).join('')
-        : `<p class="text-xs text-slate-500">No ${currentTicketFilter} tickets.</p>`;
-
-      wrap.querySelectorAll('.um-tkt-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          const t = currentUserTickets.find(x => x.ticketId === b.getAttribute('data-tkt-id'));
-          if (t) openTicketDetailModal(currentUserEmailKey, t);
-        });
-      });
-    }
-
-    // Invoice / Transaction Viewer Modal
-    function openInvoiceModal(bill) {
-      const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === (bill.customerEmail || '').toLowerCase()) || currentUser;
-      const dt = parseInvoiceDate(bill);
-      const dateStr = bill.date || (dt ? dt.toLocaleDateString('en-IN') : '-');
-      const timeStr = bill.time || (dt ? dt.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '-');
-      const gymName = bill.gymName || (matchedUser ? getGymNameForUser(matchedUser) : '-');
-      const subText = `${bill.planName || '-'} (${bill.cycle || 'Monthly'})`;
-      const totalAmt = Number(bill.totalPayable || bill.amount || 0);
-
-      document.getElementById('iv-no').textContent = bill.invoiceNo || '-';
-      document.getElementById('iv-date').textContent = dateStr;
-      document.getElementById('iv-time').textContent = timeStr;
-      document.getElementById('iv-status').textContent = bill.status || 'Paid';
-      document.getElementById('iv-name').textContent = bill.customerName || matchedUser?.name || '-';
-      document.getElementById('iv-phone').textContent = bill.customerPhone || matchedUser?.phone || '-';
-      document.getElementById('iv-gym').textContent = gymName;
-      document.getElementById('iv-email').textContent = bill.customerEmail || matchedUser?.email || '-';
-      document.getElementById('iv-sub').textContent = subText;
-      document.getElementById('iv-amount').textContent = '₹' + totalAmt.toLocaleString('en-IN');
-
-      if (bill.paymentId || bill.requestId) {
-        document.getElementById('iv-rzp-meta').classList.remove('hidden');
-        document.getElementById('iv-txn').textContent = bill.paymentId || 'N/A';
-        document.getElementById('iv-req').textContent = bill.requestId || 'N/A';
-      } else {
-        document.getElementById('iv-rzp-meta').classList.add('hidden');
-      }
-
-      let rows = `<tr><td class="border border-slate-200 px-3 py-2">1</td><td class="border border-slate-200 px-3 py-2">${escapeHtml(bill.planName || 'Subscription')} (${escapeHtml(bill.cycle || 'Monthly')})</td><td class="border border-slate-200 px-3 py-2 text-right">Rs ${bill.planPrice || totalAmt}</td></tr>`;
-      let sr = 2;
-      if (!bill.isRenewal && !bill.isStorage && bill.freeMonths) {
-        rows += `<tr><td class="border border-slate-200 px-3 py-2">${sr++}</td><td class="border border-slate-200 px-3 py-2">New User Free Offer (${bill.freeMonths} Months Free)</td><td class="border border-slate-200 px-3 py-2 text-right text-emerald-600">- Rs ${bill.planPrice}</td></tr>`;
-        rows += `<tr><td class="border border-slate-200 px-3 py-2">${sr++}</td><td class="border border-slate-200 px-3 py-2">One-Time Registration Charge</td><td class="border border-slate-200 px-3 py-2 text-right">Rs 149</td></tr>`;
-      }
-      (bill.extras || []).forEach((item) => {
-        const amt = Number(item.computedAmount ?? item.amount ?? 0);
-        rows += `<tr><td class="border border-slate-200 px-3 py-2">${sr++}</td><td class="border border-slate-200 px-3 py-2">${escapeHtml(item.description)}</td><td class="border border-slate-200 px-3 py-2 text-right">${amt < 0 ? '- Rs ' + Math.abs(amt) : 'Rs ' + amt}</td></tr>`;
-      });
-      rows += `<tr class="bg-blue-50 font-bold"><td colspan="2" class="border border-slate-200 px-3 py-2">Total Payable</td><td class="border border-slate-200 px-3 py-2 text-right">Rs ${totalAmt}</td></tr>`;
-
-      document.getElementById('iv-table-body').innerHTML = rows;
-      document.getElementById('invoice-modal').classList.remove('hidden');
-      document.getElementById('invoice-modal').classList.add('flex');
-    }
-
-    document.getElementById('iv-print-btn').addEventListener('click', () => window.print());
-    document.getElementById('iv-close-btn').addEventListener('click', () => {
-      document.getElementById('invoice-modal').classList.add('hidden');
-      document.getElementById('invoice-modal').classList.remove('flex');
-    });
-
-    // Ticket Detail Modal (Reply, Download Doc, Allow More Docs, Mark Completed)
-    function openTicketDetailModal(emailKey, ticket) {
-      activeTicketContext = { emailKey, ticket };
-      document.getElementById('td-title').textContent = `${ticket.ticketId} — ${ticket.subject}`;
-      document.getElementById('td-meta').textContent = `User: ${emailKey.replace(/_/g, '.')} | Status: ${ticket.status || 'active'}`;
-      document.getElementById('td-details').textContent = ticket.details || '';
-      document.getElementById('td-reply-input').value = ticket.companyReply || '';
-      document.getElementById('td-allow-attach').checked = !!ticket.allowAttachment;
-
-      const attachBox = document.getElementById('td-attach-box');
-      if (ticket.attachmentData) {
-        const dl = document.getElementById('td-download-link');
-        dl.href = ticket.attachmentData;
-        dl.download = ticket.attachmentName || 'ticket_attachment';
-        attachBox.classList.remove('hidden');
-      } else {
-        attachBox.classList.add('hidden');
-      }
-
-      document.getElementById('ticket-detail-modal').classList.remove('hidden');
-      document.getElementById('ticket-detail-modal').classList.add('flex');
-    }
-
-    document.getElementById('td-close-btn').addEventListener('click', () => {
-      document.getElementById('ticket-detail-modal').classList.add('hidden');
-      document.getElementById('ticket-detail-modal').classList.remove('flex');
-    });
-
-    document.getElementById('td-send-reply-btn').addEventListener('click', async () => {
-      if (!activeTicketContext) return;
-      const { emailKey, ticket } = activeTicketContext;
-      const companyReply = document.getElementById('td-reply-input').value.trim();
-      const allowAttachment = document.getElementById('td-allow-attach').checked;
-      try {
-        await fetch(`${DB_URL}/aryanta_gym/tickets/${emailKey}/${ticket.ticketId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ companyReply, allowAttachment })
-        });
-        showToast('Reply sent to customer!');
-        document.getElementById('ticket-detail-modal').classList.add('hidden');
-        document.getElementById('ticket-detail-modal').classList.remove('flex');
-        await loadAllData();
-        if (currentUser) renderUserSupportTickets();
-      } catch (err) {
-        showToast('Error: ' + err.message);
-      }
-    });
-
-    document.getElementById('td-mark-complete-btn').addEventListener('click', async () => {
-      if (!activeTicketContext) return;
-      const { emailKey, ticket } = activeTicketContext;
-      try {
-        await fetch(`${DB_URL}/aryanta_gym/tickets/${emailKey}/${ticket.ticketId}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ status: 'closed' })
-        });
-        showToast('Ticket marked completed! Moved to Manage Account.');
-        document.getElementById('ticket-detail-modal').classList.add('hidden');
-        document.getElementById('ticket-detail-modal').classList.remove('flex');
-        await loadAllData();
-        if (currentUser) {
-          const tRaw = allTicketsObj[currentUserEmailKey] || {};
-          currentUserTickets = Object.values(tRaw).reverse();
-          renderUserSupportTickets();
-        }
-      } catch (err) {
-        showToast('Error: ' + err.message);
-      }
-    });
-
-    // Leads, Excel & Active Tickets Table Rendering
-    function renderLeadsExcelAndTickets(query = '') {
-      const q = query.trim().toLowerCase();
-
-      // 1. Leads
-      const leadsEntries = Object.entries(allLeadsObj || {}).filter(([, l]) => {
-        if (!q) return true;
-        return String(l?.name || '').toLowerCase().includes(q) || String(l?.phone || '').toLowerCase().includes(q);
-      });
-      const leadsBody = document.getElementById('leads-table-body');
-      leadsBody.innerHTML = leadsEntries.length
-        ? leadsEntries.reverse().map(([key, l]) => `
-            <tr>
-              <td class="py-2.5 pr-4 font-medium text-slate-900">${escapeHtml(l.name)}</td>
-              <td class="py-2.5 pr-4 text-blue-600 font-medium">${escapeHtml(l.phone)}</td>
-              <td class="py-2.5 pr-4 text-slate-500">${l.createdAt ? new Date(l.createdAt).toLocaleString('en-IN') : '-'}</td>
-              <td class="py-2.5 text-right">
-                <button type="button" data-lead-key="${escapeHtml(key)}" class="complete-lead-btn rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
-                  Mark Complete
-                </button>
-              </td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="4" class="py-3 text-slate-500">No leads found.</td></tr>`;
-
-      leadsBody.querySelectorAll('.complete-lead-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const key = btn.getAttribute('data-lead-key');
-          await fetch(`${DB_URL}/aryanta_gym/get_in_touch/${key}.json`, { method: 'DELETE' });
-          delete allLeadsObj[key];
-          renderLeadsExcelAndTickets(document.getElementById('global-search').value);
-          showToast('Lead marked complete and deleted!');
-        });
-      });
-
-      // 2. Excel Imports
-      const excelEntries = Object.entries(allExcelObj || {}).filter(([, ex]) => {
-        if (!q) return true;
-        const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === (ex.email || '').toLowerCase());
-        const gymName = (matchedUser ? getGymNameForUser(matchedUser) : 'Gym').toLowerCase();
-        const phone = (matchedUser?.phone || '').toLowerCase();
-        return gymName.includes(q) || phone.includes(q) || String(ex.email || '').toLowerCase().includes(q);
-      });
-      const excelBody = document.getElementById('excel-table-body');
-      excelBody.innerHTML = excelEntries.length
-        ? excelEntries.map(([key, ex]) => {
-            const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === (ex.email || '').toLowerCase());
-            const gymName = matchedUser ? getGymNameForUser(matchedUser) : 'Gym';
-            const phone = matchedUser?.phone || '-';
-            return `
-              <tr>
-                <td class="py-2.5 pr-4 font-semibold text-slate-900">${escapeHtml(gymName)}</td>
-                <td class="py-2.5 pr-4">${escapeHtml(ex.email)}</td>
-                <td class="py-2.5 pr-4 text-blue-600">${escapeHtml(phone)}</td>
-                <td class="py-2.5 pr-4 text-xs text-slate-600">${escapeHtml(ex.fileName)}</td>
-                <td class="py-2.5 text-right space-x-2">
-                  ${ex.fileData ? `<a href="${escapeHtml(ex.fileData)}" download="${escapeHtml(ex.fileName || 'members.xlsx')}" class="rounded-lg border border-blue-600 px-2.5 py-1 text-xs font-semibold text-blue-600 hover:bg-blue-50">Download</a>` : ''}
-                  <button type="button" data-excel-key="${escapeHtml(key)}" class="complete-excel-btn rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700">
-                    Completed
-                  </button>
-                </td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="5" class="py-3 text-slate-500">No Excel import requests yet.</td></tr>`;
-
-      excelBody.querySelectorAll('.complete-excel-btn').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const key = btn.getAttribute('data-excel-key');
-          await fetch(`${DB_URL}/aryanta_gym/excel_imports/${key}.json`, { method: 'DELETE' });
-          delete allExcelObj[key];
-          renderLeadsExcelAndTickets(document.getElementById('global-search').value);
-          showToast('Excel request marked completed and deleted!');
-        });
-      });
-
-      // 3. Support Tickets (Only active/open tickets; closed tickets are hidden here and kept in Manage Account)
-      const flatTickets = [];
-      Object.entries(allTicketsObj || {}).forEach(([emailKey, tMap]) => {
-        if (!tMap || typeof tMap !== 'object') return;
-        Object.values(tMap).forEach((t) => {
-          if (t && t.ticketId && (t.status || 'active') !== 'closed') {
-            if (!q) {
-              flatTickets.push({ emailKey, ticket: t });
-            } else {
-              const emailStr = emailKey.replace(/_/g, '.').toLowerCase();
-              const matchedUser = allUsers.find(u => (u.email || '').toLowerCase() === emailStr);
-              const gymName = (matchedUser ? getGymNameForUser(matchedUser) : '').toLowerCase();
-              const phone = (matchedUser?.phone || '').toLowerCase();
-              if (
-                String(t.ticketId).toLowerCase().includes(q) ||
-                String(t.subject || '').toLowerCase().includes(q) ||
-                emailStr.includes(q) ||
-                gymName.includes(q) ||
-                phone.includes(q)
-              ) {
-                flatTickets.push({ emailKey, ticket: t });
-              }
-            }
-          }
-        });
-      });
-
-      const tktBody = document.getElementById('all-tickets-table-body');
-      tktBody.innerHTML = flatTickets.length
-        ? flatTickets.reverse().map((item, idx) => `
-            <tr>
-              <td class="py-2.5 pr-4 font-semibold text-blue-700">${escapeHtml(item.ticket.ticketId)}</td>
-              <td class="py-2.5 pr-4 text-xs">${escapeHtml(item.emailKey.replace(/_/g, '.'))}</td>
-              <td class="py-2.5 pr-4">${escapeHtml(item.ticket.subject)}</td>
-              <td class="py-2.5 pr-4"><span class="rounded-full px-2 py-0.5 text-xs font-semibold bg-blue-100 text-blue-700">${escapeHtml(item.ticket.status || 'active')}</span></td>
-              <td class="py-2.5 text-right">
-                <button type="button" data-ft-idx="${idx}" class="open-ft-btn rounded-lg bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700">
-                  Open
-                </button>
-              </td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="5" class="py-3 text-slate-500">No active support tickets found.</td></tr>`;
-
-      tktBody.querySelectorAll('.open-ft-btn').forEach((btn) => {
+      // FAQ Accordion
+      document.querySelectorAll('.faq-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          const item = flatTickets[Number(btn.getAttribute('data-ft-idx'))];
-          if (item) openTicketDetailModal(item.emailKey, item.ticket);
+          const item = btn.closest('.faq-item');
+          const content = item.querySelector('.faq-content');
+          const icon = item.querySelector('.faq-icon');
+          content.classList.toggle('hidden');
+          icon.classList.toggle('rotate-180');
         });
       });
-    }
 
-    document.getElementById('admin-notif-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const title = document.getElementById('n-title').value.trim();
-      const message = document.getElementById('n-msg').value.trim();
-      if (!title || !message) return;
-      const notifId = 'NOTIF-' + Date.now();
-      try {
-        const res = await fetch(`${DB_URL}/aryanta_gym/notifications/${notifId}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            notifId,
-            title,
-            subject: title,
-            message,
-            showPopup: true,
-            date: new Date().toLocaleDateString('en-IN'),
-            createdAt: Date.now()
-          })
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Connected Gyms (Fetched strictly from DB for owners enabled to advertise)
+      let connectedGyms = [];
+      const gymsGrid = document.getElementById('connected-gyms-grid');
+      const gymsStatus = document.getElementById('connected-gyms-status');
+
+      const detailModal = document.getElementById('gym-detail-modal');
+      const closeDetailBtn = document.getElementById('close-detail-modal-btn');
+      const prevPhotoBtn = document.getElementById('prev-photo-btn');
+      const nextPhotoBtn = document.getElementById('next-photo-btn');
+      const detailPhotoThumbs = document.getElementById('detail-photo-thumbs');
+      let currentDetailPhotos = [];
+      let currentPhotoIndex = 0;
+
+      function updateDetailPhotoView() {
+        const photosBox = document.getElementById('detail-photos-box');
+        if (!currentDetailPhotos || currentDetailPhotos.length === 0) {
+          photosBox.classList.add('hidden');
+          return;
+        }
+        photosBox.classList.remove('hidden');
+        document.getElementById('detail-photo-img').src = currentDetailPhotos[currentPhotoIndex];
+        document.getElementById('detail-photo-counter').textContent =
+          `${currentPhotoIndex + 1} / ${currentDetailPhotos.length}`;
+        prevPhotoBtn.disabled = currentDetailPhotos.length <= 1;
+        nextPhotoBtn.disabled = currentDetailPhotos.length <= 1;
+
+        detailPhotoThumbs.innerHTML = currentDetailPhotos.map((src, i) => `
+          <button type="button" data-thumb-idx="${i}"
+                  class="thumb-btn h-11 w-14 shrink-0 overflow-hidden rounded-lg border-2 ${i === currentPhotoIndex ? 'border-blue-600' : 'border-transparent opacity-70 hover:opacity-100'}">
+            <img src="${escapeHtml(src)}" alt="Thumbnail ${i + 1}" class="h-full w-full object-cover" />
+          </button>
+        `).join('');
+
+        detailPhotoThumbs.querySelectorAll('.thumb-btn').forEach((tb) => {
+          tb.addEventListener('click', () => {
+            currentPhotoIndex = Number(tb.getAttribute('data-thumb-idx'));
+            updateDetailPhotoView();
+          });
         });
-        if (!res.ok) throw new Error('Firebase write failed');
-        e.target.reset();
-        showToast('Popup notification sent to all gyms!');
-      } catch (err) {
-        showToast('Error sending notification: ' + err.message);
       }
-    });
 
-    async function loadAllData() {
-      const banner = document.getElementById('db-status-banner');
-      banner.classList.add('hidden');
-      try {
-        const [usersRaw, invRaw, leadsRaw, excelRaw, ticketsRaw] = await Promise.all([
-          fetchFirebaseNode('users').catch(() => ({})),
-          fetchFirebaseNode('invoices').catch(() => ({})),
-          fetchFirebaseNode('get_in_touch').catch(() => ({})),
-          fetchFirebaseNode('excel_imports').catch(() => ({})),
-          fetchFirebaseNode('tickets').catch(() => ({}))
-        ]);
+      prevPhotoBtn.addEventListener('click', () => {
+        if (currentDetailPhotos.length <= 1) return;
+        currentPhotoIndex = (currentPhotoIndex - 1 + currentDetailPhotos.length) % currentDetailPhotos.length;
+        updateDetailPhotoView();
+      });
 
-        allUsers = usersRaw ? Object.values(usersRaw).filter(Boolean) : [];
-        allInvoices = invRaw ? Object.values(invRaw).filter(Boolean).reverse() : [];
-        allLeadsObj = leadsRaw || {};
-        allExcelObj = excelRaw || {};
-        allTicketsObj = ticketsRaw || {};
+      nextPhotoBtn.addEventListener('click', () => {
+        if (currentDetailPhotos.length <= 1) return;
+        currentPhotoIndex = (currentPhotoIndex + 1) % currentDetailPhotos.length;
+        updateDetailPhotoView();
+      });
 
-        const q = document.getElementById('global-search').value;
-        updateDashboard();
-        renderSoftwareUsers(q);
-        renderTransactions(q);
-        renderLeadsExcelAndTickets(q);
-      } catch (err) {
-        banner.textContent = 'Could not connect to Firebase Realtime Database: ' + err.message;
-        banner.classList.remove('hidden');
+      closeDetailBtn.addEventListener('click', () => {
+        detailModal.classList.add('hidden');
+        detailModal.classList.remove('flex');
+      });
+
+      detailModal.addEventListener('click', (e) => {
+        if (e.target === detailModal) {
+          detailModal.classList.add('hidden');
+          detailModal.classList.remove('flex');
+        }
+      });
+
+      function normalizeGymRecord(raw) {
+        const gymDetails = raw.gymDetails || {};
+        const customise = raw.customise || {};
+        const gymName = raw.gymName || gymDetails.gymName || customise.gymName || 'Unnamed Gym';
+        const ownerName = raw.ownerName || raw.name || 'Owner';
+        const address = raw.address || raw.gymAddress || customise.gymAddress || raw.city || 'Address not provided';
+        const gymLogo = raw.gymLogo || gymDetails.gymLogo || customise.logo || raw.logo || '';
+        const feedback = raw.feedback || raw.ownerFeedback || '';
+        const rawPhotos = raw.photos || raw.images || raw.gymPhotos || raw.gallery || [];
+        const photos = Array.isArray(rawPhotos) ? rawPhotos.filter(Boolean) : [];
+        return { gymName, ownerName, address, gymLogo, feedback, photos };
       }
-    }
 
-    filterMonth.addEventListener('change', updateDashboard);
-    filterYear.addEventListener('change', updateDashboard);
-    document.getElementById('global-search').addEventListener('input', (e) => {
-      const q = e.target.value;
-      renderSoftwareUsers(q);
-      renderTransactions(q);
-      renderLeadsExcelAndTickets(q);
+      function isAdvertiseEnabled(raw) {
+        if ('allowAdvertise' in raw) return Boolean(raw.allowAdvertise);
+        if ('allowToAdvertise' in raw) return Boolean(raw.allowToAdvertise);
+        if ('advertise' in raw) return Boolean(raw.advertise);
+        if ('isAdvertised' in raw) return Boolean(raw.isAdvertised);
+        return true;
+      }
+
+      function openGymDetailModal(gym) {
+        document.getElementById('detail-logo-wrap').innerHTML = gym.gymLogo
+          ? `<img src="${escapeHtml(gym.gymLogo)}" alt="${escapeHtml(gym.gymName)} Logo" class="h-12 w-12 rounded-xl border border-slate-200 object-cover bg-slate-50" />`
+          : `<div class="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-700">${escapeHtml(gym.gymName.charAt(0).toUpperCase())}</div>`;
+
+        document.getElementById('detail-gym-name').textContent = gym.gymName;
+        document.getElementById('detail-owner-name').textContent = `Owner: ${gym.ownerName}`;
+        document.getElementById('detail-address').textContent = gym.address;
+
+        const feedbackBox = document.getElementById('detail-feedback-box');
+        if (gym.feedback) {
+          document.getElementById('detail-feedback').textContent = `"${gym.feedback}"`;
+          feedbackBox.classList.remove('hidden');
+        } else {
+          feedbackBox.classList.add('hidden');
+        }
+
+        currentDetailPhotos = gym.photos;
+        currentPhotoIndex = 0;
+        updateDetailPhotoView();
+
+        detailModal.classList.remove('hidden');
+        detailModal.classList.add('flex');
+      }
+
+      function renderConnectedGyms(list) {
+        if (!list || list.length === 0) {
+          gymsStatus.textContent = 'No advertised gyms available right now.';
+          gymsStatus.classList.remove('hidden');
+          gymsGrid.innerHTML = '';
+          return;
+        }
+
+        gymsStatus.classList.add('hidden');
+        gymsGrid.innerHTML = list.map((g, idx) => {
+          const logoHtml = g.gymLogo
+            ? `<img src="${escapeHtml(g.gymLogo)}" alt="${escapeHtml(g.gymName)} Logo" class="h-12 w-12 shrink-0 rounded-xl border border-slate-200 object-cover bg-slate-50" />`
+            : `<div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-base font-bold text-blue-700">${escapeHtml(g.gymName.charAt(0).toUpperCase())}</div>`;
+
+          const feedbackHtml = g.feedback
+            ? `<p class="mt-3 line-clamp-2 border-t border-slate-100 pt-2.5 text-xs leading-relaxed text-slate-600">"${escapeHtml(g.feedback)}"</p>`
+            : '';
+
+          return `
+            <button type="button" data-gym-idx="${idx}"
+                    class="gym-card-btn w-full text-left rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-400 hover:shadow-md">
+              <div class="flex items-center gap-3.5">
+                ${logoHtml}
+                <div class="min-w-0 flex-1">
+                  <h3 class="truncate text-base font-bold text-slate-900">${escapeHtml(g.gymName)}</h3>
+                  <p class="truncate text-xs font-medium text-blue-600">Owner: ${escapeHtml(g.ownerName)}</p>
+                  <p class="truncate text-xs text-slate-500">${escapeHtml(g.address)}</p>
+                </div>
+                <i data-lucide="chevron-right" class="h-4 w-4 shrink-0 text-slate-400"></i>
+              </div>
+              ${feedbackHtml}
+            </button>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+
+        gymsGrid.querySelectorAll('.gym-card-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-gym-idx'));
+            if (connectedGyms[idx]) openGymDetailModal(connectedGyms[idx]);
+          });
+        });
+      }
+
+      async function loadConnectedGymsFromDB() {
+        gymsStatus.textContent = 'Loading connected gyms from database...';
+        gymsStatus.classList.remove('hidden');
+
+        try {
+          const res = await fetch(DB_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'get_connected_gyms', onlyAdvertised: true })
+          });
+          const data = await res.json();
+          const rows = Array.isArray(data) ? data : (data.gyms || data.users || data.data || []);
+          connectedGyms = (Array.isArray(rows) ? rows : [])
+            .filter(isAdvertiseEnabled)
+            .map(normalizeGymRecord);
+          renderConnectedGyms(connectedGyms);
+        } catch (err) {
+          connectedGyms = [];
+          gymsStatus.textContent = 'Could not load connected gyms from database.';
+          gymsStatus.classList.remove('hidden');
+          gymsGrid.innerHTML = '';
+        }
+      }
+      loadConnectedGymsFromDB();
+
+      // Get in Touch -> Save to DB via Cloudflare Worker
+      const contactForm = document.getElementById('contact-form');
+      const saveBtn = document.getElementById('save-lead-btn');
+      const formStatus = document.getElementById('form-status');
+
+      contactForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('c-name').value.trim();
+        const phone = document.getElementById('c-phone').value.trim();
+        if (!name || !phone) return;
+
+        saveBtn.disabled = true;
+        saveBtn.textContent = 'Saving...';
+        formStatus.classList.add('hidden');
+
+        const payload = {
+          action: 'save_get_in_touch',
+          collection: 'get_in_touch_leads',
+          name,
+          phone,
+          source: 'landing_page',
+          createdAt: new Date().toISOString()
+        };
+
+        try {
+          const res = await fetch(DB_WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Database did not confirm save.');
+          }
+
+          formStatus.textContent = 'Saved to database! We will contact you soon.';
+          formStatus.className = 'text-xs font-medium text-blue-600';
+          showToast('Details saved to database! We will contact you soon.');
+          contactForm.reset();
+        } catch (err) {
+          formStatus.textContent = 'Error saving to DB: ' + (err.message || 'Check Worker action save_get_in_touch');
+          formStatus.className = 'text-xs font-medium text-rose-600';
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = 'Save <i data-lucide="send" class="h-4 w-4"></i>';
+          if (window.lucide) lucide.createIcons();
+        }
+      });
     });
-    document.getElementById('refresh-db-btn').addEventListener('click', loadAllData);
-
-    if (window.lucide) lucide.createIcons();
-    loadAllData();
   </script>
 </body>
 </html>
