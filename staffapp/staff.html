@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Aryanta — Department Staff</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { scrollbar-width: none; -ms-overflow-style: none; }
+    *::-webkit-scrollbar { display: none; }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    @keyframes topbarSlide {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes cardFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .topbar-anim { animation: topbarSlide 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .staff-card-anim { animation: cardFadeIn 0.25s ease-out both; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+  <div class="mx-auto w-full max-w-md min-h-screen bg-slate-50 shadow-2xl shadow-slate-900/10 flex flex-col">
+    <!-- Fixed Top Bar (Same as index.html) -->
+    <header class="fixed top-0 left-0 right-0 mx-auto w-full max-w-md z-40 bg-gradient-to-r from-slate-900 via-blue-900 to-blue-800 px-5 py-3.5 text-white shadow-lg shadow-slate-900/15">
+      <div class="flex items-center justify-between gap-3 topbar-anim">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="back-btn" type="button" aria-label="Back to Portal" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center shrink-0 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+          </button>
+          <div class="w-10 h-10 rounded-xl bg-white p-1 shadow-sm flex items-center justify-center overflow-hidden shrink-0">
+            <img src="https://aryanta.in/image_1778688021380.jpg" alt="Aryanta Logo" class="w-full h-full object-contain rounded-lg" />
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-extrabold tracking-tight leading-none truncate">Aryanta</h1>
+            <p id="dept-subtitle" class="mt-0.5 text-[10px] text-blue-200 font-semibold truncate">Department Staff Directory</p>
+          </div>
+        </div>
+        <span id="staff-count-badge" class="rounded-xl bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white shrink-0">0 Staff</span>
+      </div>
+    </header>
+
+    <main class="flex-1 pt-[82px] px-4 pb-8 space-y-4">
+      <!-- Loading Skeleton (< 1s) -->
+      <div id="staff-loading" class="space-y-3">
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 flex items-center gap-3 animate-pulse">
+          <div class="w-14 h-14 rounded-2xl bg-slate-200 shrink-0"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-3.5 w-40 bg-slate-200 rounded"></div>
+            <div class="h-3 w-28 bg-slate-100 rounded"></div>
+            <div class="h-3 w-48 bg-slate-100 rounded"></div>
+          </div>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 flex items-center gap-3 animate-pulse">
+          <div class="w-14 h-14 rounded-2xl bg-slate-200 shrink-0"></div>
+          <div class="flex-1 space-y-2">
+            <div class="h-3.5 w-36 bg-slate-200 rounded"></div>
+            <div class="h-3 w-24 bg-slate-100 rounded"></div>
+            <div class="h-3 w-44 bg-slate-100 rounded"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Staff List -->
+      <div id="staff-list" class="hidden space-y-3.5"></div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const WORKER_URL = 'https://fragrant-water-256d.aryanta.workers.dev/';
+      const CACHE_KEY = 'aryanta_cache_dept_staff_v1';
+      let user = {};
+      try { user = JSON.parse(localStorage.getItem('aryanta_portal_cache_v1') || '{}'); } catch {}
+
+      function esc(v) {
+        return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      document.getElementById('back-btn').addEventListener('click', () => {
+        window.location.href = 'index.html';
+      });
+
+      const deptName = user.department || 'Your Department';
+      document.getElementById('dept-subtitle').textContent = 'Department: ' + deptName;
+
+      function renderStaff(staffList) {
+        const listEl = document.getElementById('staff-list');
+        const badgeEl = document.getElementById('staff-count-badge');
+        const myDept = String(user.department || '').trim().toLowerCase();
+
+        const filtered = (staffList || []).filter((m) => {
+          if (!myDept) return true;
+          return String(m.department || '').trim().toLowerCase() === myDept;
+        });
+
+        badgeEl.textContent = filtered.length + ' Staff';
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-400">No other staff members found in ' + esc(deptName) + '.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((m, idx) => {
+          const pic = m.profilePic || m.photo || '';
+          const ini = (m.name || m.uid || 'S').trim().charAt(0).toUpperCase();
+          const avatar = pic
+            ? '<img src="' + esc(pic) + '" alt="' + esc(m.name || 'Staff') + '" class="w-full h-full object-cover" />'
+            : '<span class="text-blue-700 font-extrabold text-lg">' + esc(ini) + '</span>';
+
+          return (
+            '<article style="animation-delay:' + Math.min(idx * 40, 220) + 'ms" class="staff-card-anim rounded-2xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">' +
+              '<div class="flex items-center gap-3.5">' +
+                '<div class="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center overflow-hidden shrink-0">' + avatar + '</div>' +
+                '<div class="min-w-0 flex-1">' +
+                  '<div class="flex items-center gap-2 flex-wrap">' +
+                    '<h2 class="text-sm font-extrabold text-slate-900 truncate">' + esc(m.name || 'Unnamed') + '</h2>' +
+                    '<span class="rounded-lg bg-blue-50 border border-blue-200 text-blue-700 px-2 py-0.5 text-[10px] font-bold">' + esc(m.uid || '') + '</span>' +
+                  '</div>' +
+                  '<p class="text-[11px] font-semibold text-slate-500 mt-0.5">' + esc(m.designation || m.department || 'Team Member') + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="grid grid-cols-1 gap-1.5 rounded-xl bg-slate-50 border border-slate-100 p-3 text-xs">' +
+                '<div class="flex items-center justify-between gap-2"><span class="text-slate-400 font-semibold">Phone</span><span class="font-bold text-slate-800">' + esc(m.phone || '—') + '</span></div>' +
+                '<div class="flex items-center justify-between gap-2"><span class="text-slate-400 font-semibold">Email</span><span class="font-semibold text-slate-800 break-all text-right">' + esc(m.email || '—') + '</span></div>' +
+                '<div class="pt-1 border-t border-slate-200/70"><span class="text-slate-400 font-semibold block text-[10px] uppercase">Address</span><span class="font-medium text-slate-700 leading-snug">' + esc(m.address || '—') + '</span></div>' +
+              '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      async function loadDepartmentStaff() {
+        const startTs = Date.now();
+        let staffData = [];
+        try {
+          const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+          if (Array.isArray(cached) && cached.length) staffData = cached;
+        } catch {}
+
+        try {
+          const res = await fetch(WORKER_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'get_department_staff',
+              uid: user.uid || '',
+              department: user.department || ''
+            })
+          });
+          const data = await res.json();
+          if (data && Array.isArray(data.staff)) {
+            staffData = data.staff;
+            if (data.department) {
+              document.getElementById('dept-subtitle').textContent = 'Department: ' + data.department;
+            }
+            try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(staffData)); } catch {}
+          }
+        } catch {}
+
+        const elapsed = Date.now() - startTs;
+        const minWait = staffData.length ? Math.max(0, 300 - elapsed) : 0;
+        setTimeout(() => {
+          document.getElementById('staff-loading').classList.add('hidden');
+          document.getElementById('staff-list').classList.remove('hidden');
+          renderStaff(staffData);
+        }, Math.min(minWait, 850));
+      }
+
+      loadDepartmentStaff();
+    })();
+  </script>
+</body>
+</html>
